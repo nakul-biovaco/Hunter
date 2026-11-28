@@ -20,7 +20,7 @@ import { useHunter } from '../../context/HunterContext';
 import { ActivePage } from '../../types';
 
 const MORE_ITEMS = [
-  { id: 'savings-score' as ActivePage, label: 'Savings Score (CIBIL)', icon: Gauge, desc: '300–900 discipline & ability meter' },
+  { id: 'savings-score' as ActivePage, label: 'SAVESCORE', icon: Gauge, desc: '300–900 discipline & ability meter' },
   { id: 'cash-book' as ActivePage, label: 'Cash & Book Khata', icon: BookOpen, desc: 'Cash in Hand vs kisse kitne lene hain' },
   { id: 'analytics' as ActivePage, label: 'Analytics & Stats', icon: BarChart2, desc: 'Savings growth & trends' },
   { id: 'purchase-planner' as ActivePage, label: 'Purchase Planner', icon: ShoppingBag, desc: 'On-road price breakdown' },

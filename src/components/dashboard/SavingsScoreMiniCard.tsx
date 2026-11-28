@@ -26,7 +26,7 @@ export const SavingsScoreMiniCard: React.FC = () => {
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Hunter CIBIL Score
+              SAVESCORE · 300–900
             </span>
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${savingsScore.badgeClass}`}>
               {savingsScore.grade}

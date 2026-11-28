@@ -112,7 +112,7 @@ interface HunterContextType {
   requestBatteryUnrestricted: () => Promise<void>;
   openAlarmPermissionSettings: () => Promise<void>;
   openNotificationPermissionSettings: () => Promise<void>;
-  // Savings Score (300 - 900 CIBIL-style)
+  // SAVESCORE (300 - 900)
   savingsScore: SavingsScoreResult;
   scoreHistory: ScoreHistorySnapshot[];
   // Cash in Hand & Balance in Book ("Kisse Kitne Lene Hain")
@@ -555,7 +555,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return calculateMetrics(goal, transactions, undefined, bookEntries);
   }, [goal, transactions, bookEntries]);
 
-  // CIBIL-Style Savings Score (300 - 900)
+  // SAVESCORE (300 - 900)
   const savingsScore = useMemo(() => {
     return calculateSavingsScore(goal, transactions, bookEntries, metrics);
   }, [goal, transactions, bookEntries, metrics]);
@@ -1412,8 +1412,8 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ['Total Net Savings Balance (INR)', metrics.currentBalance],
       ['Cash in Hand (Liquid INR)', metrics.cashInHand],
       ['Balance in Book (Receivable INR)', metrics.balanceInBook],
-      ['Hunter CIBIL Savings Score (300-900)', savingsScore.score],
-      ['Savings Score Grade', savingsScore.grade],
+      ['SAVESCORE (300-900)', savingsScore.score],
+      ['SAVESCORE Grade', savingsScore.grade],
       ['Remaining Amount (INR)', metrics.remainingAmount],
       ['Completion Percentage', `${metrics.progressPercentage}%`],
       ['Days Remaining', metrics.daysRemaining],

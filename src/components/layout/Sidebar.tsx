@@ -25,7 +25,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { id: 'dashboard', label: 'Home Dashboard', icon: LayoutDashboard },
-  { id: 'savings-score', label: 'Savings Score (CIBIL)', icon: Gauge },
+  { id: 'savings-score', label: 'SAVESCORE (300–900)', icon: Gauge },
   { id: 'cash-book', label: 'Cash & Book Khata', icon: BookOpen },
   { id: 'add-transaction', label: 'Add Savings', icon: PlusCircle },
   { id: 'transactions', label: 'Transaction Ledger', icon: Receipt },

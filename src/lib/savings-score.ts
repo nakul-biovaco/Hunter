@@ -31,7 +31,7 @@ function ratePillar(earned: number, max: number): 'excellent' | 'good' | 'fair' 
 }
 
 /**
- * CIBIL-Inspired Hunter Savings Score Engine (300 - 900)
+ * SAVESCORE Engine (300 - 900)
  * Evaluates savings ability vs target pace, consistency streaks, milestone build,
  * withdrawal discipline, and cash-in-hand vs balance-in-book recovery health.
  */
@@ -202,7 +202,7 @@ export function calculateSavingsScore(
     liquidityPoints = Math.round(clamp(liquidSubScore + trustBonus - overduePenalty, 5, 60));
   }
 
-  // Final CIBIL Range: 300 - 900
+  // Final SAVESCORE Range: 300 - 900
   const totalBonus = abilityPoints + consistencyPoints + progressPoints + disciplinePoints + liquidityPoints;
   const score = Math.round(clamp(300 + totalBonus, 300, 900));
 
@@ -221,7 +221,7 @@ export function calculateSavingsScore(
     accentHex = '#059669';
   } else if (score >= 750) {
     grade = 'Excellent';
-    tagline = 'Strong CIBIL-grade savings ability & clean liquidity';
+    tagline = 'Strong SAVESCORE ability & clean cash liquidity';
     colorClass = 'text-emerald-700';
     badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
     accentHex = '#10b981';
@@ -308,7 +308,7 @@ export function calculateSavingsScore(
     tips.push({
       id: 'tip-overdue',
       title: `Recover ₹${simOverdueAmount.toLocaleString('en-IN')} overdue from Book`,
-      description: 'Overdue receivables pull down your CIBIL Liquidity pillar — send a collection reminder.',
+      description: 'Overdue receivables pull down your SAVESCORE Liquidity pillar — send a collection reminder.',
       estimatedBoost: Math.min(28, 60 - liquidityPoints + 8),
       priority: 'high',
     });
@@ -325,7 +325,7 @@ export function calculateSavingsScore(
     tips.push({
       id: 'tip-streak',
       title: `Hit a 7-day saving streak (${streakDays}/7)`,
-      description: 'Daily micro-deposits even of ₹100–₹500 build CIBIL-like repayment consistency.',
+      description: 'Daily micro-deposits even of ₹100–₹500 strengthen your SAVESCORE consistency.',
       estimatedBoost: Math.max(10, Math.round((7 - streakDays) * 4)),
       priority: 'medium',
     });

@@ -22,7 +22,7 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 }
 
-// 5 CIBIL-style score bands across 0..180 degrees
+// 5 SAVESCORE tiers across 0..180 degrees
 const BANDS = [
   { startScore: 300, endScore: 560, color: '#e11d48' }, // Needs Focus
   { startScore: 560, endScore: 670, color: '#f59e0b' }, // Fair
@@ -54,7 +54,7 @@ export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({
       <svg
         viewBox="0 0 240 132"
         className="w-full h-auto overflow-visible"
-        aria-label={`Hunter Savings Score ${clamped} out of 900`}
+        aria-label={`SAVESCORE ${clamped} out of 900`}
       >
         {/* Background subtle track */}
         <path
@@ -65,7 +65,7 @@ export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({
           strokeLinecap="round"
         />
 
-        {/* Colored CIBIL band arcs */}
+        {/* Colored SAVESCORE band arcs */}
         {BANDS.map((band, idx) => {
           const sA = ((band.startScore - 300) / 600) * 180;
           const eA = ((band.endScore - 300) / 600) * 180;

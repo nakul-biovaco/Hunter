@@ -71,19 +71,19 @@ export const SavingsScoreView: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-slate-900 tracking-tight">Hunter Savings Score</h2>
+            <h2 className="text-lg font-bold text-slate-900 tracking-tight">SAVESCORE</h2>
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${savingsScore.badgeClass}`}>
               {savingsScore.grade}
             </span>
           </div>
-          <p className="text-xs text-slate-500">CIBIL-style 300–900 discipline & savings ability index</p>
+          <p className="text-xs text-slate-500">300–900 savings discipline & ability index</p>
         </div>
         <div className="w-9 h-9 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
           <Gauge className="w-5 h-5" />
         </div>
       </div>
 
-      {/* Main CIBIL Gauge Card */}
+      {/* Main SAVESCORE Gauge Card */}
       <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-card">
         <SavingsScoreGauge
           score={savingsScore.score}
@@ -96,7 +96,7 @@ export const SavingsScoreView: React.FC = () => {
           {savingsScore.tagline}
         </p>
 
-        {/* 3 Key CIBIL Summary Pills */}
+        {/* 3 Key SAVESCORE Summary Pills */}
         <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100">
           <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-2.5 text-center">
             <p className="text-[10px] text-slate-500 font-semibold">Savings Ability</p>
@@ -120,7 +120,7 @@ export const SavingsScoreView: React.FC = () => {
         </div>
       </div>
 
-      {/* Score Boosters (CIBIL Report Recommendations) */}
+      {/* Score Boosters (SAVESCORE Recommendations) */}
       <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-card space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -158,11 +158,11 @@ export const SavingsScoreView: React.FC = () => {
         </div>
       </div>
 
-      {/* 5 Weighted CIBIL Factors Breakdown */}
+      {/* 5 Weighted SAVESCORE Factors Breakdown */}
       <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-card space-y-3.5">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Score Factor Breakdown</h3>
-          <p className="text-[11px] text-slate-500">Just like CIBIL credit pillars — 300 base + 600 performance pts</p>
+          <h3 className="text-sm font-bold text-slate-900">SAVESCORE Breakdown</h3>
+          <p className="text-[11px] text-slate-500">5 core savings pillars — 300 base + 600 performance pts</p>
         </div>
 
         <div className="space-y-3">

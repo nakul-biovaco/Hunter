@@ -41,7 +41,7 @@ export const DashboardView: React.FC = () => {
       {/* 1. Hero Balance & Cash Split */}
       <HeroProgressBar />
 
-      {/* 2. CIBIL-Style Hunter Savings Score Mini Card */}
+      {/* 2. SAVESCORE Mini Card */}
       <SavingsScoreMiniCard />
 
       {/* 3. Today Quick Save */}
@@ -72,8 +72,8 @@ export const DashboardView: React.FC = () => {
           />
           <ShortcutCard
             icon={<Gauge className="w-[18px] h-[18px]" />}
-            label="Savings CIBIL Score"
-            sub={`Score ${savingsScore.score}/900 (${savingsScore.grade}) · Boost tips & simulator`}
+            label="SAVESCORE (300–900)"
+            sub={`SAVESCORE ${savingsScore.score}/900 (${savingsScore.grade}) · Boost tips & simulator`}
             onClick={() => setActivePage('savings-score')}
             accent="text-emerald-700"
           />
