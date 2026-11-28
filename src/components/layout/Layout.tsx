@@ -4,6 +4,8 @@ import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
 import { useHunter } from '../../context/HunterContext';
 import { DashboardView } from '../dashboard/DashboardView';
+import { SavingsScoreView } from '../score/SavingsScoreView';
+import { CashBookView } from '../book/CashBookView';
 import { TransactionsView } from '../transactions/TransactionsView';
 import { SavingsCalendarView } from '../calendar/SavingsCalendarView';
 import { AnalyticsView } from '../analytics/AnalyticsView';
@@ -22,6 +24,8 @@ export const Layout: React.FC = () => {
   const renderActiveView = () => {
     switch (activePage) {
       case 'dashboard':       return <DashboardView />;
+      case 'savings-score':   return <SavingsScoreView />;
+      case 'cash-book':       return <CashBookView />;
       case 'add-transaction': return <TransactionsView />;
       case 'transactions':    return <TransactionsView />;
       case 'calendar':        return <SavingsCalendarView />;

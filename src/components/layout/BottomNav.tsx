@@ -13,11 +13,15 @@ import {
   Settings,
   Smartphone,
   Menu,
+  Gauge,
+  BookOpen,
 } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { ActivePage } from '../../types';
 
 const MORE_ITEMS = [
+  { id: 'savings-score' as ActivePage, label: 'Savings Score (CIBIL)', icon: Gauge, desc: '300–900 discipline & ability meter' },
+  { id: 'cash-book' as ActivePage, label: 'Cash & Book Khata', icon: BookOpen, desc: 'Cash in Hand vs kisse kitne lene hain' },
   { id: 'analytics' as ActivePage, label: 'Analytics & Stats', icon: BarChart2, desc: 'Savings growth & trends' },
   { id: 'purchase-planner' as ActivePage, label: 'Purchase Planner', icon: ShoppingBag, desc: 'On-road price breakdown' },
   { id: 'dealer-comparison' as ActivePage, label: 'Dealer Comparison', icon: Building2, desc: 'Compare dealer quotes' },

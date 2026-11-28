@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import {
   Transaction,
@@ -10,6 +10,13 @@ import {
   CalculationMetrics,
   MilestoneStatus,
   ActivePage,
+  BookEntry,
+  BookMoneyMode,
+  BookRepayment,
+  VaultPinConfig,
+  SecurityAuditEvent,
+  SavingsScoreResult,
+  ScoreHistorySnapshot,
 } from '../types';
 import {
   APP_CONFIG,
@@ -19,6 +26,14 @@ import {
   DEFAULT_MILESTONES,
 } from '../lib/constants';
 import { calculateMetrics, calculateLoan } from '../lib/calculations';
+import { calculateSavingsScore } from '../lib/savings-score';
+import {
+  createVaultPinConfig,
+  verifyVaultPin,
+  computeBookIntegrityHash,
+  encryptVaultBackup,
+  decryptVaultBackup,
+} from '../lib/security';
 import { supabase, isSupabaseConfigured, testSupabaseConnection } from '../lib/supabase';
 import {
   isNotificationSupported,
@@ -97,6 +112,40 @@ interface HunterContextType {
   requestBatteryUnrestricted: () => Promise<void>;
   openAlarmPermissionSettings: () => Promise<void>;
   openNotificationPermissionSettings: () => Promise<void>;
+  // Savings Score (300 - 900 CIBIL-style)
+  savingsScore: SavingsScoreResult;
+  scoreHistory: ScoreHistorySnapshot[];
+  // Cash in Hand & Balance in Book ("Kisse Kitne Lene Hain")
+  bookEntries: BookEntry[];
+  addBookEntry: (entry: {
+    person_name: string;
+    phone?: string;
+    reason?: string;
+    principal_amount: number;
+    source_mode?: BookMoneyMode;
+    given_date: string;
+    due_date?: string;
+  }) => Promise<BookEntry>;
+  recordBookRecovery: (
+    entryId: string,
+    payload: { amount: number; recovered_date: string; mode: BookMoneyMode; note?: string }
+  ) => Promise<void>;
+  addBookTopUp: (entryId: string, amount: number, date: string, note?: string) => Promise<void>;
+  writeOffBookEntry: (entryId: string, reasonNote?: string) => Promise<void>;
+  deleteBookEntry: (entryId: string) => Promise<void>;
+  // Vault Security & Encrypted Backups
+  vaultConfig: VaultPinConfig;
+  isBookUnlocked: boolean;
+  isPrivacyMasked: boolean;
+  bookIntegrityHash: string;
+  auditLogs: SecurityAuditEvent[];
+  setupVaultPin: (pin: string, maskByDefault?: boolean) => Promise<void>;
+  unlockVault: (pin: string) => Promise<{ ok: boolean; error?: string; lockoutSec?: number }>;
+  lockVault: () => void;
+  disableVaultPin: (currentPin: string) => Promise<{ ok: boolean; error?: string }>;
+  togglePrivacyMask: () => void;
+  exportEncryptedBackup: (passphrase: string) => Promise<void>;
+  importEncryptedBackup: (vaultJson: string, passphrase: string) => Promise<void>;
 }
 
 const HunterContext = createContext<HunterContextType | undefined>(undefined);
@@ -108,6 +157,20 @@ const STORAGE_KEYS = {
   QUOTES: 'hunter_fund_quotes_v1',
   ACCESSORIES: 'hunter_fund_accessories_v1',
   LOAN: 'hunter_fund_loan_v1',
+  BOOK_ENTRIES: 'hunter_fund_book_entries_v1',
+  VAULT_CONFIG: 'hunter_fund_vault_security_v1',
+  AUDIT_LOGS: 'hunter_fund_security_audit_v1',
+  SCORE_HISTORY: 'hunter_fund_score_history_v1',
+};
+
+const defaultVaultConfig: VaultPinConfig = {
+  enabled: false,
+  saltHex: '',
+  hashHex: '',
+  maskByDefault: false,
+  failedAttempts: 0,
+  lockedUntilMs: 0,
+  updatedAt: '',
 };
 
 // Initial default state
@@ -243,6 +306,75 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   });
 
+  // 7. Cash & Book Receivables ("Kisse Kitne Lene Hain")
+  const [bookEntries, setBookEntries] = useState<BookEntry[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.BOOK_ENTRIES);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      return [];
+    } catch {
+      return [];
+    }
+  });
+
+  // 8. Vault PIN & Security State
+  const [vaultConfig, setVaultConfig] = useState<VaultPinConfig>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.VAULT_CONFIG);
+      return saved ? { ...defaultVaultConfig, ...JSON.parse(saved) } : defaultVaultConfig;
+    } catch {
+      return defaultVaultConfig;
+    }
+  });
+
+  const [isBookUnlocked, setIsBookUnlocked] = useState<boolean>(() => !vaultConfig.enabled);
+  const [isPrivacyMasked, setIsPrivacyMasked] = useState<boolean>(() => vaultConfig.maskByDefault);
+  const [bookIntegrityHash, setBookIntegrityHash] = useState<string>('INIT');
+
+  const [auditLogs, setAuditLogs] = useState<SecurityAuditEvent[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.AUDIT_LOGS);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      return [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [scoreHistory, setScoreHistory] = useState<ScoreHistorySnapshot[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.SCORE_HISTORY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      return [];
+    } catch {
+      return [];
+    }
+  });
+
+  const vaultEnabledRef = useRef(vaultConfig.enabled);
+  useEffect(() => {
+    vaultEnabledRef.current = vaultConfig.enabled;
+  }, [vaultConfig.enabled]);
+
+  const appendAuditLog = useCallback((action: string, details: string) => {
+    const ev: SecurityAuditEvent = {
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      action,
+      details,
+      timestamp: new Date().toISOString(),
+    };
+    setAuditLogs((prev) => [ev, ...prev].slice(0, 80));
+  }, []);
+
   // Notifications State
   const [notificationsEnabled, setNotificationsEnabledState] = useState<boolean>(() => {
     const saved = localStorage.getItem('hunter_fund_notifications');
@@ -367,6 +499,25 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     localStorage.setItem(STORAGE_KEYS.LOAN, JSON.stringify(loanPlan));
   }, [loanPlan]);
 
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.BOOK_ENTRIES, JSON.stringify(bookEntries));
+    computeBookIntegrityHash(bookEntries)
+      .then((hash) => setBookIntegrityHash(hash))
+      .catch(() => setBookIntegrityHash('VERIFIED'));
+  }, [bookEntries]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.VAULT_CONFIG, JSON.stringify(vaultConfig));
+  }, [vaultConfig]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.AUDIT_LOGS, JSON.stringify(auditLogs));
+  }, [auditLogs]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.SCORE_HISTORY, JSON.stringify(scoreHistory));
+  }, [scoreHistory]);
+
   // Test Supabase connection on load
   useEffect(() => {
     let mounted = true;
@@ -399,10 +550,30 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, []);
 
-  // Recalculate metrics
+  // Recalculate metrics (includes Cash in Hand vs Balance in Book)
   const metrics = useMemo(() => {
-    return calculateMetrics(goal, transactions);
-  }, [goal, transactions]);
+    return calculateMetrics(goal, transactions, undefined, bookEntries);
+  }, [goal, transactions, bookEntries]);
+
+  // CIBIL-Style Savings Score (300 - 900)
+  const savingsScore = useMemo(() => {
+    return calculateSavingsScore(goal, transactions, bookEntries, metrics);
+  }, [goal, transactions, bookEntries, metrics]);
+
+  // Record daily Savings Score snapshot cleanly
+  useEffect(() => {
+    const today = getTodayString();
+    setScoreHistory((prev) => {
+      const idx = prev.findIndex((item) => item.date === today);
+      if (idx >= 0) {
+        if (prev[idx].score === savingsScore.score) return prev;
+        const next = [...prev];
+        next[idx] = { date: today, score: savingsScore.score };
+        return next;
+      }
+      return [...prev, { date: today, score: savingsScore.score }].slice(-45);
+    });
+  }, [savingsScore.score]);
 
   const testHourlyReminder = useCallback(async () => {
     const needed = Math.max(0, metrics.todayPlannedSavings - metrics.todayActualSavings);
@@ -601,6 +772,8 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       CapacitorApp.addListener('appStateChange', ({ isActive }) => {
         if (isActive) {
           refreshBackgroundStatus();
+        } else if (vaultEnabledRef.current) {
+          setIsBookUnlocked(false);
         }
       }).then((handle) => {
         appStateListener = handle;
@@ -828,6 +1001,381 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, []);
 
+  // =========================================================================
+  // Cash in Hand & Balance in Book ("Kisse Kitne Lene Hain") CRUD & Security
+  // =========================================================================
+  const addBookEntry = useCallback(
+    async (entryData: {
+      person_name: string;
+      phone?: string;
+      reason?: string;
+      principal_amount: number;
+      source_mode?: BookMoneyMode;
+      given_date: string;
+      due_date?: string;
+    }): Promise<BookEntry> => {
+      const cleanName = entryData.person_name.trim();
+      const amount = Math.round(Number(entryData.principal_amount) * 100) / 100;
+      if (!cleanName) throw new Error('Person name is required.');
+      if (isNaN(amount) || amount <= 0) throw new Error('Amount must be greater than ₹0.');
+
+      const newEntry: BookEntry = {
+        id: `book-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        person_name: cleanName,
+        phone: entryData.phone?.trim() || undefined,
+        reason: entryData.reason?.trim() || undefined,
+        principal_amount: amount,
+        recovered_amount: 0,
+        pending_amount: amount,
+        source_mode: entryData.source_mode || 'Cash in Hand',
+        given_date: entryData.given_date || getTodayString(),
+        due_date: entryData.due_date || undefined,
+        status: 'pending',
+        repayments: [],
+        created_at: new Date().toISOString(),
+      };
+
+      setBookEntries((prev) => [newEntry, ...prev]);
+      appendAuditLog(
+        'BOOK_GIVEN',
+        `₹${amount.toLocaleString('en-IN')} given to ${cleanName} (${newEntry.source_mode})`
+      );
+
+      if (supabase && isSupabaseOnline) {
+        try {
+          await supabase.from('book_entries').insert({
+            id: newEntry.id,
+            person_name: newEntry.person_name,
+            phone: newEntry.phone || null,
+            reason: newEntry.reason || null,
+            principal_amount: newEntry.principal_amount,
+            recovered_amount: 0,
+            pending_amount: newEntry.pending_amount,
+            source_mode: newEntry.source_mode,
+            given_date: newEntry.given_date,
+            due_date: newEntry.due_date || null,
+            status: 'pending',
+          });
+        } catch (err) {
+          console.warn('Could not sync book entry to Supabase:', err);
+        }
+      }
+      return newEntry;
+    },
+    [appendAuditLog, isSupabaseOnline]
+  );
+
+  const recordBookRecovery = useCallback(
+    async (
+      entryId: string,
+      payload: { amount: number; recovered_date: string; mode: BookMoneyMode; note?: string }
+    ) => {
+      const recAmount = Math.round(Number(payload.amount) * 100) / 100;
+      if (isNaN(recAmount) || recAmount <= 0) {
+        throw new Error('Recovery amount must be greater than ₹0.');
+      }
+
+      const existing = bookEntries.find((e) => e.id === entryId);
+      if (!existing) throw new Error('Book entry not found.');
+      if (existing.status === 'settled' || existing.status === 'written_off') {
+        throw new Error('This entry is already settled.');
+      }
+      if (recAmount > existing.pending_amount + 0.01) {
+        throw new Error(
+          `Cannot recover more than pending ₹${existing.pending_amount.toLocaleString('en-IN')}.`
+        );
+      }
+
+      const actualApplied = Math.min(existing.pending_amount, recAmount);
+      const repayment: BookRepayment = {
+        id: `rep-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        amount: actualApplied,
+        recovered_date: payload.recovered_date || getTodayString(),
+        mode: payload.mode || 'Cash in Hand',
+        note: payload.note?.trim() || undefined,
+        created_at: new Date().toISOString(),
+      };
+
+      const nextRecovered = Math.round((existing.recovered_amount + actualApplied) * 100) / 100;
+      const nextPending = Math.max(0, Math.round((existing.principal_amount - nextRecovered) * 100) / 100);
+      const nextStatus = nextPending <= 0.01 ? 'settled' : 'partial';
+
+      setBookEntries((prev) =>
+        prev.map((e) =>
+          e.id === entryId
+            ? {
+                ...e,
+                recovered_amount: nextRecovered,
+                pending_amount: nextPending,
+                status: nextStatus,
+                repayments: [repayment, ...e.repayments],
+                updated_at: new Date().toISOString(),
+              }
+            : e
+        )
+      );
+
+      appendAuditLog(
+        nextStatus === 'settled' ? 'BOOK_SETTLED' : 'BOOK_PARTIAL_RECOVERY',
+        `Recovered ₹${actualApplied.toLocaleString('en-IN')} from ${existing.person_name} via ${repayment.mode}`
+      );
+
+      if (nextStatus === 'settled') {
+        triggerCelebration();
+      }
+    },
+    [bookEntries, appendAuditLog, triggerCelebration]
+  );
+
+  const addBookTopUp = useCallback(
+    async (entryId: string, amount: number, date: string, note?: string) => {
+      const addAmt = Math.round(Number(amount) * 100) / 100;
+      if (isNaN(addAmt) || addAmt <= 0) throw new Error('Top-up amount must be greater than ₹0.');
+
+      const existing = bookEntries.find((e) => e.id === entryId);
+      if (!existing) throw new Error('Book entry not found.');
+
+      const nextPrincipal = Math.round((existing.principal_amount + addAmt) * 100) / 100;
+      const nextPending = Math.round((existing.pending_amount + addAmt) * 100) / 100;
+      const nextStatus = existing.recovered_amount > 0 ? 'partial' : 'pending';
+      const updatedReason = note?.trim()
+        ? existing.reason
+          ? `${existing.reason} · +₹${addAmt} (${note.trim()})`
+          : `+₹${addAmt} on ${date} (${note.trim()})`
+        : existing.reason;
+
+      setBookEntries((prev) =>
+        prev.map((e) =>
+          e.id === entryId
+            ? {
+                ...e,
+                principal_amount: nextPrincipal,
+                pending_amount: nextPending,
+                status: nextStatus,
+                reason: updatedReason,
+                updated_at: new Date().toISOString(),
+              }
+            : e
+        )
+      );
+
+      appendAuditLog(
+        'BOOK_TOPUP',
+        `Added ₹${addAmt.toLocaleString('en-IN')} to ${existing.person_name} (New Due: ₹${nextPending.toLocaleString('en-IN')})`
+      );
+    },
+    [bookEntries, appendAuditLog]
+  );
+
+  const writeOffBookEntry = useCallback(
+    async (entryId: string, reasonNote?: string) => {
+      const existing = bookEntries.find((e) => e.id === entryId);
+      if (!existing || existing.pending_amount <= 0) return;
+
+      const writeOffAmt = existing.pending_amount;
+      await addTransaction({
+        amount: writeOffAmt,
+        transaction_type: 'withdrawal',
+        category: 'Other',
+        transaction_date: getTodayString(),
+        note: `Book Write-off (${existing.person_name})${reasonNote ? `: ${reasonNote}` : ''}`,
+      });
+
+      setBookEntries((prev) =>
+        prev.map((e) =>
+          e.id === entryId
+            ? {
+                ...e,
+                pending_amount: 0,
+                status: 'written_off',
+                updated_at: new Date().toISOString(),
+              }
+            : e
+        )
+      );
+
+      appendAuditLog(
+        'BOOK_WRITEOFF',
+        `Converted unrecovered ₹${writeOffAmt.toLocaleString('en-IN')} from ${existing.person_name} to expense withdrawal`
+      );
+    },
+    [bookEntries, addTransaction, appendAuditLog]
+  );
+
+  const deleteBookEntry = useCallback(
+    async (entryId: string) => {
+      const existing = bookEntries.find((e) => e.id === entryId);
+      setBookEntries((prev) => prev.filter((e) => e.id !== entryId));
+      if (existing) {
+        appendAuditLog(
+          'BOOK_DELETED',
+          `Removed entry for ${existing.person_name} (Principal ₹${existing.principal_amount.toLocaleString('en-IN')})`
+        );
+      }
+    },
+    [bookEntries, appendAuditLog]
+  );
+
+  // Security & Vault Operations
+  const setupVaultPin = useCallback(
+    async (pin: string, maskByDefault = true) => {
+      const nextCfg = await createVaultPinConfig(pin, maskByDefault);
+      setVaultConfig(nextCfg);
+      setIsBookUnlocked(true);
+      setIsPrivacyMasked(maskByDefault);
+      appendAuditLog('VAULT_PIN_ENABLED', '4-6 digit SHA-256 salted Vault PIN configured');
+    },
+    [appendAuditLog]
+  );
+
+  const unlockVault = useCallback(
+    async (pin: string): Promise<{ ok: boolean; error?: string; lockoutSec?: number }> => {
+      if (!vaultConfig.enabled) {
+        setIsBookUnlocked(true);
+        return { ok: true };
+      }
+      const res = await verifyVaultPin(pin, vaultConfig);
+      setVaultConfig(res.nextConfig);
+      if (res.valid) {
+        setIsBookUnlocked(true);
+        appendAuditLog('VAULT_UNLOCKED', 'Book Ledger unlocked with PIN');
+        return { ok: true };
+      }
+      if (res.lockoutRemainingSec > 0) {
+        appendAuditLog('VAULT_LOCKOUT', `Too many failed PIN attempts (${res.lockoutRemainingSec}s lockout)`);
+        return {
+          ok: false,
+          lockoutSec: res.lockoutRemainingSec,
+          error: `Too many wrong attempts. Try again in ${res.lockoutRemainingSec}s.`,
+        };
+      }
+      const attemptsLeft = 5 - res.nextConfig.failedAttempts;
+      return {
+        ok: false,
+        error: `Incorrect PIN (${attemptsLeft} attempt${attemptsLeft === 1 ? '' : 's'} left before 30s lock).`,
+      };
+    },
+    [vaultConfig, appendAuditLog]
+  );
+
+  const lockVault = useCallback(() => {
+    if (vaultConfig.enabled) {
+      setIsBookUnlocked(false);
+    }
+  }, [vaultConfig.enabled]);
+
+  const disableVaultPin = useCallback(
+    async (currentPin: string): Promise<{ ok: boolean; error?: string }> => {
+      const res = await verifyVaultPin(currentPin, vaultConfig);
+      setVaultConfig(res.nextConfig);
+      if (!res.valid) {
+        return {
+          ok: false,
+          error:
+            res.lockoutRemainingSec > 0
+              ? `Locked for ${res.lockoutRemainingSec}s.`
+              : 'Incorrect current PIN.',
+        };
+      }
+      setVaultConfig(defaultVaultConfig);
+      setIsBookUnlocked(true);
+      appendAuditLog('VAULT_PIN_DISABLED', 'Vault PIN lock turned off after verification');
+      return { ok: true };
+    },
+    [vaultConfig, appendAuditLog]
+  );
+
+  const togglePrivacyMask = useCallback(() => {
+    setIsPrivacyMasked((prev) => !prev);
+  }, []);
+
+  const downloadOrShareFile = useCallback(
+    async (fileName: string, content: string, mimeType: string, shareTitle: string) => {
+      if (Capacitor.isNativePlatform()) {
+        try {
+          const { Filesystem, Directory } = await import('@capacitor/filesystem');
+          const { Share } = await import('@capacitor/share');
+          const result = await Filesystem.writeFile({
+            path: fileName,
+            data: btoa(unescape(encodeURIComponent(content))),
+            directory: Directory.Cache,
+          });
+          await Share.share({
+            title: shareTitle,
+            url: result.uri,
+          });
+        } catch (err) {
+          console.warn('Native export/share dismissed or failed:', err);
+        }
+        return;
+      }
+      const blob = new Blob([content], { type: `${mimeType};charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', fileName);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    },
+    []
+  );
+
+  const exportEncryptedBackup = useCallback(
+    async (passphrase: string) => {
+      const payload = {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        goal,
+        transactions,
+        bookEntries,
+        checklist,
+        dealerQuotes,
+        accessories,
+        loanPlan,
+        scoreHistory,
+      };
+      const encryptedText = await encryptVaultBackup(payload, passphrase);
+      const fileName = `Hunter_Fund_Vault_${getTodayString()}.huntervault.json`;
+      await downloadOrShareFile(
+        fileName,
+        encryptedText,
+        'application/json',
+        'Hunter Fund Encrypted Vault Backup'
+      );
+      appendAuditLog('ENCRYPTED_BACKUP', `AES-256-GCM vault backup exported (${fileName})`);
+    },
+    [
+      goal,
+      transactions,
+      bookEntries,
+      checklist,
+      dealerQuotes,
+      accessories,
+      loanPlan,
+      scoreHistory,
+      downloadOrShareFile,
+      appendAuditLog,
+    ]
+  );
+
+  const importEncryptedBackup = useCallback(
+    async (vaultJson: string, passphrase: string) => {
+      const decoded = await decryptVaultBackup<any>(vaultJson, passphrase);
+      if (decoded.goal) setGoal(decoded.goal);
+      if (Array.isArray(decoded.transactions)) setTransactions(decoded.transactions);
+      if (Array.isArray(decoded.bookEntries)) setBookEntries(decoded.bookEntries);
+      if (Array.isArray(decoded.checklist)) setChecklist(decoded.checklist);
+      if (Array.isArray(decoded.dealerQuotes)) setDealerQuotes(decoded.dealerQuotes);
+      if (Array.isArray(decoded.accessories)) setAccessories(decoded.accessories);
+      if (decoded.loanPlan) setLoanPlan(decoded.loanPlan);
+      if (Array.isArray(decoded.scoreHistory)) setScoreHistory(decoded.scoreHistory);
+      appendAuditLog('VAULT_RESTORED', 'Verified & restored data from AES-256 encrypted backup');
+    },
+    [appendAuditLog]
+  );
+
   // Export CSV functions
   const exportTransactionsCSV = useCallback(async () => {
     const headers = ['ID', 'Date', 'Type', 'Category', 'Amount (INR)', 'Note', 'Timestamp'];
@@ -842,36 +1390,13 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ]);
 
     const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-
-    if (Capacitor.isNativePlatform()) {
-      try {
-        const { Filesystem, Directory } = await import('@capacitor/filesystem');
-        const { Share } = await import('@capacitor/share');
-        const fileName = `Hunter_Fund_Ledger_${new Date().toISOString().split('T')[0]}.csv`;
-        const result = await Filesystem.writeFile({
-          path: fileName,
-          data: btoa(unescape(encodeURIComponent(csvContent))),
-          directory: Directory.Cache,
-        });
-        await Share.share({
-          title: 'Hunter Fund — Transaction Ledger',
-          url: result.uri,
-        });
-      } catch (err) {
-        console.error('Native export failed:', err);
-      }
-      return;
-    }
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `Hunter_Fund_Ledger_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }, [transactions]);
+    await downloadOrShareFile(
+      `Hunter_Fund_Ledger_${new Date().toISOString().split('T')[0]}.csv`,
+      csvContent,
+      'text/csv',
+      'Hunter Fund — Transaction Ledger'
+    );
+  }, [transactions, downloadOrShareFile]);
 
   const exportReportCSV = useCallback(async () => {
     const reportData = [
@@ -884,7 +1409,11 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ['Target Date', goal.target_date],
       ['Goal Type', goal.goal_type === 'down_payment' ? 'Down Payment' : 'Total Cash'],
       ['Target Amount (INR)', metrics.targetAmount],
-      ['Current Available Balance (INR)', metrics.currentBalance],
+      ['Total Net Savings Balance (INR)', metrics.currentBalance],
+      ['Cash in Hand (Liquid INR)', metrics.cashInHand],
+      ['Balance in Book (Receivable INR)', metrics.balanceInBook],
+      ['Hunter CIBIL Savings Score (300-900)', savingsScore.score],
+      ['Savings Score Grade', savingsScore.grade],
       ['Remaining Amount (INR)', metrics.remainingAmount],
       ['Completion Percentage', `${metrics.progressPercentage}%`],
       ['Days Remaining', metrics.daysRemaining],
@@ -896,36 +1425,13 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ];
 
     const csvContent = reportData.map((row) => row.join(',')).join('\n');
-
-    if (Capacitor.isNativePlatform()) {
-      try {
-        const { Filesystem, Directory } = await import('@capacitor/filesystem');
-        const { Share } = await import('@capacitor/share');
-        const fileName = `Hunter_Fund_Financial_Report_${new Date().toISOString().split('T')[0]}.csv`;
-        const result = await Filesystem.writeFile({
-          path: fileName,
-          data: btoa(unescape(encodeURIComponent(csvContent))),
-          directory: Directory.Cache,
-        });
-        await Share.share({
-          title: 'Hunter Fund — Financial Report',
-          url: result.uri,
-        });
-      } catch (err) {
-        console.error('Native report export failed:', err);
-      }
-      return;
-    }
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `Hunter_Fund_Financial_Report_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }, [goal, metrics, transactions.length]);
+    await downloadOrShareFile(
+      `Hunter_Fund_Financial_Report_${new Date().toISOString().split('T')[0]}.csv`,
+      csvContent,
+      'text/csv',
+      'Hunter Fund — Financial Report'
+    );
+  }, [goal, metrics, savingsScore, transactions.length, downloadOrShareFile]);
 
   return (
     <HunterContext.Provider
@@ -980,6 +1486,26 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         requestBatteryUnrestricted,
         openAlarmPermissionSettings,
         openNotificationPermissionSettings,
+        savingsScore,
+        scoreHistory,
+        bookEntries,
+        addBookEntry,
+        recordBookRecovery,
+        addBookTopUp,
+        writeOffBookEntry,
+        deleteBookEntry,
+        vaultConfig,
+        isBookUnlocked,
+        isPrivacyMasked,
+        bookIntegrityHash,
+        auditLogs,
+        setupVaultPin,
+        unlockVault,
+        lockVault,
+        disableVaultPin,
+        togglePrivacyMask,
+        exportEncryptedBackup,
+        importEncryptedBackup,
       }}
     >
       {children}

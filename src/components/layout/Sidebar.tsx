@@ -10,6 +10,8 @@ import {
   Calculator,
   CheckSquare,
   Settings,
+  Gauge,
+  BookOpen,
 } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { ActivePage } from '../../types';
@@ -23,6 +25,8 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { id: 'dashboard', label: 'Home Dashboard', icon: LayoutDashboard },
+  { id: 'savings-score', label: 'Savings Score (CIBIL)', icon: Gauge },
+  { id: 'cash-book', label: 'Cash & Book Khata', icon: BookOpen },
   { id: 'add-transaction', label: 'Add Savings', icon: PlusCircle },
   { id: 'transactions', label: 'Transaction Ledger', icon: Receipt },
   { id: 'calendar', label: 'Savings Calendar', icon: CalendarDays },

@@ -1,11 +1,13 @@
 import React from 'react';
 import { HeroProgressBar } from './HeroProgressBar';
+import { SavingsScoreMiniCard } from './SavingsScoreMiniCard';
 import { KpiGrid } from './KpiGrid';
 import { TodayCard } from './TodayCard';
 import { MilestonesCard } from './MilestonesCard';
 import { RecentTransactionsCard } from './RecentTransactionsCard';
-import { ShoppingBag, Calculator, CheckSquare, ChevronRight } from 'lucide-react';
+import { ShoppingBag, Calculator, CheckSquare, ChevronRight, BookOpen, Gauge } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
+import { formatINR } from '../../lib/formatters';
 
 const ShortcutCard: React.FC<{
   icon: React.ReactNode;
@@ -30,16 +32,19 @@ const ShortcutCard: React.FC<{
 );
 
 export const DashboardView: React.FC = () => {
-  const { setActivePage, checklist } = useHunter();
+  const { setActivePage, checklist, metrics, savingsScore } = useHunter();
 
   const completedTasks = checklist.filter((t) => t.status === 'completed').length;
 
   return (
     <div className="space-y-4 pb-6">
-      {/* 1. Hero Balance & Progress */}
+      {/* 1. Hero Balance & Cash Split */}
       <HeroProgressBar />
 
-      {/* 2. Today Quick Save */}
+      {/* 2. CIBIL-Style Hunter Savings Score Mini Card */}
+      <SavingsScoreMiniCard />
+
+      {/* 3. Today Quick Save */}
       <TodayCard />
 
       {/* 3. Stats Grid */}
@@ -58,6 +63,20 @@ export const DashboardView: React.FC = () => {
       <div>
         <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-3 px-1">Purchase Tools</p>
         <div className="space-y-2">
+          <ShortcutCard
+            icon={<BookOpen className="w-[18px] h-[18px]" />}
+            label="Cash & Book Khata"
+            sub={`Cash ${formatINR(metrics.cashInHand)} · In Book ${formatINR(metrics.balanceInBook)} (${metrics.activeReceivablesCount} pending)`}
+            onClick={() => setActivePage('cash-book')}
+            accent="text-amber-700"
+          />
+          <ShortcutCard
+            icon={<Gauge className="w-[18px] h-[18px]" />}
+            label="Savings CIBIL Score"
+            sub={`Score ${savingsScore.score}/900 (${savingsScore.grade}) · Boost tips & simulator`}
+            onClick={() => setActivePage('savings-score')}
+            accent="text-emerald-700"
+          />
           <ShortcutCard
             icon={<ShoppingBag className="w-[18px] h-[18px]" />}
             label="Purchase Planner"

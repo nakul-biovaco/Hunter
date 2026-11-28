@@ -1,4 +1,4 @@
-import { Transaction, SavingsGoal, CalculationMetrics } from '../types';
+import { Transaction, SavingsGoal, CalculationMetrics, BookEntry } from '../types';
 import { getTodayString } from './formatters';
 
 /**
@@ -19,12 +19,13 @@ export function calculateDaysRemaining(targetDateStr: string, fromDateStr?: stri
 
 /**
  * Main calculation engine for Hunter Fund.
- * Reactively recalculates all KPIs from the complete transaction ledger and goal parameters.
+ * Reactively recalculates all KPIs from transactions, goal parameters, and Cash-in-Book receivables.
  */
 export function calculateMetrics(
   goal: SavingsGoal,
   transactions: Transaction[],
-  currentDateStr?: string
+  currentDateStr?: string,
+  bookEntries: BookEntry[] = []
 ): CalculationMetrics {
   const today = currentDateStr || getTodayString();
 
@@ -49,12 +50,38 @@ export function calculateMetrics(
     }
   }
 
-  // Current balance = opening_balance + deposits - withdrawals
+  // Current Net Balance = opening_balance + deposits - withdrawals
   const openingBalance = Number(goal.opening_balance) || 0;
   const currentBalance = openingBalance + totalDeposits - totalWithdrawals;
   const targetAmount = Number(goal.target_amount) || 0;
 
-  // Remaining Amount
+  // 2. Cash in Hand vs Balance in Book ("Paisa Bahar Diya / Kisse Kitne Lene Hain")
+  let balanceInBook = 0;
+  let totalRecoveredFromBook = 0;
+  let overdueBookAmount = 0;
+  let activeReceivablesCount = 0;
+
+  for (const entry of bookEntries) {
+    totalRecoveredFromBook += Number(entry.recovered_amount) || 0;
+    if (entry.status === 'pending' || entry.status === 'partial') {
+      const pending = Math.max(0, Number(entry.pending_amount) || 0);
+      if (pending > 0) {
+        balanceInBook += pending;
+        activeReceivablesCount += 1;
+        if (entry.due_date && entry.due_date < today) {
+          overdueBookAmount += pending;
+        }
+      }
+    }
+  }
+
+  const cashInHand = currentBalance - balanceInBook;
+  const liquidPercentage =
+    currentBalance > 0
+      ? Math.min(100, Math.max(0, Math.round((cashInHand / currentBalance) * 1000) / 10))
+      : 100;
+
+  // Remaining Amount towards Net Savings Target
   const rawRemaining = targetAmount - currentBalance;
   const remainingAmount = Math.max(0, rawRemaining);
   const targetAchieved = currentBalance >= targetAmount && targetAmount > 0;
@@ -127,6 +154,12 @@ export function calculateMetrics(
 
   return {
     currentBalance: Math.round(currentBalance * 100) / 100,
+    cashInHand: Math.round(cashInHand * 100) / 100,
+    balanceInBook: Math.round(balanceInBook * 100) / 100,
+    totalRecoveredFromBook: Math.round(totalRecoveredFromBook * 100) / 100,
+    overdueBookAmount: Math.round(overdueBookAmount * 100) / 100,
+    activeReceivablesCount,
+    liquidPercentage,
     targetAmount: Math.round(targetAmount * 100) / 100,
     remainingAmount: Math.round(remainingAmount * 100) / 100,
     progressPercentage: Math.min(100, Math.max(0, Math.round(progressPercentage * 10) / 10)),
@@ -205,4 +238,3 @@ export function calculateLoan(
     amortizationSchedule,
   };
 }
-

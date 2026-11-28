@@ -239,6 +239,41 @@ CREATE POLICY "Users can view/modify own loan plans" ON public.loan_plans FOR AL
 
 DROP POLICY IF EXISTS "Users can view/modify own checklist" ON public.purchase_checklist;
 CREATE POLICY "Users can view/modify own checklist" ON public.purchase_checklist FOR ALL USING (auth.uid() = user_id);
+
+CREATE TABLE IF NOT EXISTS public.book_entries (
+    id TEXT PRIMARY KEY,
+    user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+    person_name TEXT NOT NULL,
+    phone TEXT,
+    reason TEXT,
+    principal_amount NUMERIC(12, 2) NOT NULL CHECK (principal_amount > 0),
+    recovered_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+    pending_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+    source_mode TEXT NOT NULL DEFAULT 'Cash in Hand',
+    given_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    due_date DATE,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.book_repayments (
+    id TEXT PRIMARY KEY,
+    user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+    book_entry_id TEXT REFERENCES public.book_entries(id) ON DELETE CASCADE,
+    amount NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+    recovered_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    mode TEXT NOT NULL DEFAULT 'Cash in Hand',
+    note TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.book_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.book_repayments ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Users can view/modify own book entries" ON public.book_entries;
+CREATE POLICY "Users can view/modify own book entries" ON public.book_entries FOR ALL USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can view/modify own book repayments" ON public.book_repayments;
+CREATE POLICY "Users can view/modify own book repayments" ON public.book_repayments FOR ALL USING (auth.uid() = user_id);
 `;
     navigator.clipboard.writeText(sql);
     setCopiedSql(true);

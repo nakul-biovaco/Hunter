@@ -1,14 +1,16 @@
 import React from 'react';
-import { Bike, Calendar } from 'lucide-react';
+import { Bike, Calendar, Wallet, BookOpen, ChevronRight } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { formatINR, formatPercent } from '../../lib/formatters';
+import { maskCurrency } from '../../lib/security';
 
 export const HeroProgressBar: React.FC = () => {
-  const { metrics, goal, milestones } = useHunter();
+  const { metrics, goal, milestones, setActivePage, isPrivacyMasked } = useHunter();
 
   const pct = Math.min(100, Math.max(0, metrics.progressPercentage));
   const nextMilestone = milestones.find((m) => !m.isAchieved);
   const isGoalAchieved = metrics.targetAchieved;
+  const fmt = (v: number) => (isPrivacyMasked ? maskCurrency() : formatINR(v));
 
   return (
     <div className="bg-white border border-slate-200/80 rounded-3xl overflow-hidden shadow-card">
@@ -41,6 +43,35 @@ export const HeroProgressBar: React.FC = () => {
           <p className="text-sm text-slate-500 mt-2">
             of <span className="text-slate-800 font-semibold">{formatINR(metrics.targetAmount)}</span> target
           </p>
+
+          {/* Cash in Hand vs Balance in Book Quick Split */}
+          <button
+            type="button"
+            onClick={() => setActivePage('cash-book')}
+            className="mt-3 w-full grid grid-cols-2 gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-emerald-300 transition-all text-left"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <Wallet className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold text-slate-500 leading-none">Cash in Hand</p>
+                <p className="text-xs font-black font-mono text-emerald-700 mt-0.5 truncate">{fmt(metrics.cashInHand)}</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-1 min-w-0 pl-2 border-l border-slate-200">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <BookOpen className="w-3.5 h-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold text-slate-500 leading-none">In Book</p>
+                  <p className="text-xs font-black font-mono text-amber-800 mt-0.5 truncate">{fmt(metrics.balanceInBook)}</p>
+                </div>
+              </div>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            </div>
+          </button>
         </div>
 
         {/* Progress Bar */}

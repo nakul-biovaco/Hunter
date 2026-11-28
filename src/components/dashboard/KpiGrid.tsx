@@ -3,7 +3,7 @@ import {
   Wallet, Clock, Flame, Calendar,
   Target, Percent, CalendarRange,
   ArrowDownLeft, ArrowUpRight, Sparkles,
-  ChevronDown, ChevronUp,
+  ChevronDown, ChevronUp, BookOpen,
 } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { formatINR, formatPercent, formatDate } from '../../lib/formatters';
@@ -52,6 +52,24 @@ export const KpiGrid: React.FC = () => {
   ];
 
   const extraKpis = [
+    {
+      id: 'cash-hand',
+      label: 'Cash in Hand',
+      value: formatINR(metrics.cashInHand),
+      sub: `${metrics.liquidPercentage}% liquid ready`,
+      icon: Wallet,
+      color: 'text-emerald-700',
+      bg: 'bg-emerald-50 border border-emerald-100',
+    },
+    {
+      id: 'in-book',
+      label: 'Balance in Book',
+      value: formatINR(metrics.balanceInBook),
+      sub: `${metrics.activeReceivablesCount} receivable${metrics.activeReceivablesCount === 1 ? '' : 's'}`,
+      icon: BookOpen,
+      color: metrics.balanceInBook > 0 ? 'text-amber-700' : 'text-slate-400',
+      bg: metrics.balanceInBook > 0 ? 'bg-amber-50 border border-amber-100' : 'bg-slate-100 border border-slate-200',
+    },
     {
       id: 'target',
       label: 'Target Amount',
@@ -142,7 +160,7 @@ export const KpiGrid: React.FC = () => {
         onClick={() => setShowAll(!showAll)}
         className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors active:scale-[0.98] tap-highlight shadow-sm"
       >
-        {showAll ? 'Show Fewer Metrics' : 'Show All 10 Metrics'}
+        {showAll ? 'Show Fewer Metrics' : 'Show All 12 Metrics'}
         {showAll ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
       </button>
     </div>

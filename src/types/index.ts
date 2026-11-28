@@ -34,6 +34,95 @@ export interface Transaction {
   updated_at?: string;
 }
 
+export type BookEntryStatus = 'pending' | 'partial' | 'settled' | 'written_off';
+export type BookMoneyMode = 'Cash in Hand' | 'Bank / UPI';
+
+export interface BookRepayment {
+  id: string;
+  amount: number;
+  recovered_date: string; // YYYY-MM-DD
+  mode: BookMoneyMode;
+  note?: string;
+  created_at: string;
+}
+
+export interface BookEntry {
+  id: string;
+  user_id?: string;
+  person_name: string;
+  phone?: string;
+  reason?: string;
+  principal_amount: number;
+  recovered_amount: number;
+  pending_amount: number;
+  source_mode: BookMoneyMode;
+  given_date: string; // YYYY-MM-DD
+  due_date?: string; // YYYY-MM-DD
+  status: BookEntryStatus;
+  repayments: BookRepayment[];
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface VaultPinConfig {
+  enabled: boolean;
+  saltHex: string;
+  hashHex: string;
+  maskByDefault: boolean;
+  failedAttempts: number;
+  lockedUntilMs: number;
+  updatedAt: string;
+}
+
+export interface SecurityAuditEvent {
+  id: string;
+  action: string;
+  details: string;
+  timestamp: string;
+}
+
+export interface SavingsScorePillar {
+  id: 'ability' | 'consistency' | 'progress' | 'discipline' | 'liquidity';
+  label: string;
+  subLabel: string;
+  weightPct: number;
+  earned: number;
+  maxPoints: number;
+  statusText: string;
+  rating: 'excellent' | 'good' | 'fair' | 'poor';
+}
+
+export interface SavingsScoreTip {
+  id: string;
+  title: string;
+  description: string;
+  estimatedBoost: number;
+  priority: 'high' | 'medium' | 'low';
+}
+
+export interface SavingsScoreResult {
+  score: number; // 300 - 900
+  grade: 'Prime Elite' | 'Excellent' | 'Good' | 'Fair' | 'Needs Focus';
+  tagline: string;
+  colorClass: string;
+  badgeClass: string;
+  accentHex: string;
+  pillars: SavingsScorePillar[];
+  streakDays: number;
+  longestStreak: number;
+  activeDaysLast30: number;
+  savingsAbilityPerDay: number;
+  requiredPacePerDay: number;
+  paceRatio: number;
+  cashLiquidityRatio: number;
+  tips: SavingsScoreTip[];
+}
+
+export interface ScoreHistorySnapshot {
+  date: string; // YYYY-MM-DD
+  score: number;
+}
+
 export type GoalType = 'down_payment' | 'total_cash';
 
 export interface SavingsGoal {
@@ -134,6 +223,12 @@ export interface ChecklistItem {
 
 export interface CalculationMetrics {
   currentBalance: number;
+  cashInHand: number;
+  balanceInBook: number;
+  totalRecoveredFromBook: number;
+  overdueBookAmount: number;
+  activeReceivablesCount: number;
+  liquidPercentage: number;
   targetAmount: number;
   remainingAmount: number;
   progressPercentage: number;
@@ -153,6 +248,8 @@ export interface CalculationMetrics {
 
 export type ActivePage =
   | 'dashboard'
+  | 'savings-score'
+  | 'cash-book'
   | 'add-transaction'
   | 'transactions'
   | 'calendar'
@@ -162,4 +259,3 @@ export type ActivePage =
   | 'loan-calculator'
   | 'checklist'
   | 'settings';
-
