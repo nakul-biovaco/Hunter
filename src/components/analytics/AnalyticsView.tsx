@@ -12,9 +12,10 @@ import {
   Legend,
   Line,
 } from 'recharts';
-import { Download } from 'lucide-react';
+import { Download, LineChart } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { formatINR, formatDate } from '../../lib/formatters';
+import { PageHeader } from '../common/PageHeader';
 
 type TimeFilter = '7d' | '30d' | 'current_month' | 'prev_month' | 'all';
 
@@ -131,20 +132,50 @@ export const AnalyticsView: React.FC = () => {
   }, [transactions, metrics.currentBalance]);
 
   return (
-    <div className="space-y-4 pb-12">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 tracking-tight">Stats & Analytics</h2>
-          <p className="text-xs text-slate-500">Savings progress & historical pace</p>
+    <div className="space-y-4 pb-12 max-w-lg mx-auto">
+      <PageHeader
+        title="Stats & Analytics"
+        subtitle="Savings progress & historical pace"
+        icon={<LineChart className="w-4 h-4" />}
+        right={
+          <button
+            onClick={exportReportCSV}
+            title="Export CSV"
+            className="w-9 h-9 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#0047AB] hover:border-[#0047AB]/40 active:scale-95 transition-all tap-highlight shadow-sm"
+          >
+            <Download className="w-4 h-4" />
+          </button>
+        }
+      />
+
+      {/* Unified Royal Performance Hero Card */}
+      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+        <div className="px-5 py-4 flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Net Accumulated</p>
+            <p className="text-2xl font-black font-mono text-[#FFC700] mt-0.5">
+              {formatINR(stats.totalSavings)}
+            </p>
+          </div>
+          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-white border border-white/20">
+            {metrics.isPaceAhead ? 'Ahead of Pace' : 'Active Pace'}
+          </span>
         </div>
-        <button
-          onClick={exportReportCSV}
-          title="Export CSV"
-          className="w-9 h-9 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 active:scale-95 transition-all tap-highlight shadow-sm"
-        >
-          <Download className="w-4 h-4" />
-        </button>
+
+        <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Daily Avg</p>
+            <p className="text-xs font-bold font-mono text-white">{formatINR(stats.avgDaily)}</p>
+          </div>
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Best Day</p>
+            <p className="text-xs font-bold font-mono text-[#FFC700]">{stats.bestDay}</p>
+          </div>
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Zero (30D)</p>
+            <p className="text-xs font-bold font-mono text-white">{stats.missedSavingDays}d</p>
+          </div>
+        </div>
       </div>
 
       {/* Time filter pills */}
@@ -163,37 +194,13 @@ export const AnalyticsView: React.FC = () => {
             onClick={() => setFilter(item.id)}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
               filter === item.id
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
+                ? 'bg-[#0047AB] text-white shadow-sm'
+                : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0047AB]/40'
             }`}
           >
             {item.label}
           </button>
         ))}
-      </div>
-
-      {/* 4 Stats Cards */}
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-card">
-          <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Net Saved</p>
-          <p className="text-lg font-black font-mono text-emerald-700 mt-1">{formatINR(stats.totalSavings)}</p>
-          <p className="text-[10px] text-slate-500 mt-0.5">Total accumulated</p>
-        </div>
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-card">
-          <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Daily Average</p>
-          <p className="text-lg font-black font-mono text-slate-900 mt-1">{formatINR(stats.avgDaily)}</p>
-          <p className="text-[10px] text-slate-500 mt-0.5">On active days</p>
-        </div>
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-card">
-          <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Best Deposit</p>
-          <p className="text-lg font-black font-mono text-amber-700 mt-1">{stats.bestDay}</p>
-          <p className="text-[10px] text-slate-500 mt-0.5">Peak single day</p>
-        </div>
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-card">
-          <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Missed (30D)</p>
-          <p className="text-lg font-black font-mono text-rose-600 mt-1">{stats.missedSavingDays} days</p>
-          <p className="text-[10px] text-slate-500 mt-0.5">Zero deposit days</p>
-        </div>
       </div>
 
       {/* Chart 1: Cumulative Growth */}

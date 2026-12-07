@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { Button } from '../common/Button';
+import { PageHeader } from '../common/PageHeader';
 import { GoalType } from '../../types';
 import { formatINR } from '../../lib/formatters';
 
@@ -282,10 +283,41 @@ CREATE POLICY "Users can view/modify own book repayments" ON public.book_repayme
 
   return (
     <div className="space-y-4 pb-12 max-w-lg mx-auto">
-      {/* Header */}
-      <div>
-        <h2 className="text-lg font-bold text-slate-900 tracking-tight">Settings & Goals</h2>
-        <p className="text-xs text-slate-500">Configure target date, amounts, and reminders</p>
+      <PageHeader
+        title="Settings & Goals"
+        subtitle="Configure target date, amounts, and reminders"
+        icon={<Bike className="w-4 h-4" />}
+      />
+
+      {/* Unified Royal Settings Hero Summary Card */}
+      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+        <div className="px-5 py-4 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Active Bike Goal</p>
+            <p className="text-sm font-bold text-white truncate mt-0.5">{goal.bike_model}</p>
+            <p className="text-[11px] text-[#FFC700] font-semibold mt-0.5 truncate">
+              {goal.bike_variant} · {goal.bike_colour}
+            </p>
+          </div>
+          <div className="text-right shrink-0">
+            <p className="text-xl font-black font-mono text-[#FFC700]">{formatINR(goal.target_amount)}</p>
+            <p className="text-[10px] text-white/75">Target · {goal.target_date}</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
+          <div className="px-3 py-2.5 text-center">
+            <p className="text-[10px] text-white/70 uppercase">Voice Lang</p>
+            <p className="text-xs font-bold uppercase text-[#FFC700]">{voiceLanguage}</p>
+          </div>
+          <div className="px-3 py-2.5 text-center">
+            <p className="text-[10px] text-white/70 uppercase">Hourly Push</p>
+            <p className="text-xs font-bold text-white">{notificationsEnabled && hourlyRemindersEnabled ? 'Active' : 'Paused'}</p>
+          </div>
+          <div className="px-3 py-2.5 text-center">
+            <p className="text-[10px] text-white/70 uppercase">Cloud Sync</p>
+            <p className="text-xs font-bold text-white">{isSupabaseOnline ? 'Online' : 'Local'}</p>
+          </div>
+        </div>
       </div>
 
       {/* Main Settings Form */}
@@ -716,7 +748,7 @@ CREATE POLICY "Users can view/modify own book repayments" ON public.book_repayme
       <div className="bg-white border border-slate-200/80 rounded-3xl p-5 space-y-3 shadow-card">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#EEF4FF] border border-[#0047AB]/15 text-[#0047AB] flex items-center justify-center">
               <Database className="w-4 h-4" />
             </div>
             <div>

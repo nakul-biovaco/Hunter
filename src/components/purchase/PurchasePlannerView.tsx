@@ -2,10 +2,12 @@ import React, { useState, useMemo } from 'react';
 import {
   CheckCircle2,
   Building2,
+  ShoppingBag,
 } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { formatINR, formatPercent } from '../../lib/formatters';
 import { Button } from '../common/Button';
+import { PageHeader } from '../common/PageHeader';
 
 export const PurchasePlannerView: React.FC = () => {
   const { goal, metrics, accessories, toggleAccessory, setActivePage } = useHunter();
@@ -42,54 +44,62 @@ export const PurchasePlannerView: React.FC = () => {
 
   return (
     <div className="space-y-4 pb-12 max-w-lg mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 tracking-tight">Purchase Planner</h2>
-          <p className="text-xs text-slate-500">Hunter 350 on-road price & accessories</p>
-        </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => setActivePage('dealer-comparison')}
-          icon={<Building2 className="w-3.5 h-3.5" />}
-        >
-          Dealers
-        </Button>
-      </div>
+      <PageHeader
+        title="Purchase Planner"
+        subtitle="Hunter 350 on-road price & accessories"
+        icon={<ShoppingBag className="w-4 h-4" />}
+        right={
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setActivePage('dealer-comparison')}
+            icon={<Building2 className="w-3.5 h-3.5" />}
+          >
+            Dealers
+          </Button>
+        }
+      />
 
-      {/* Main On-Road Hero Card */}
-      <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-card">
-        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Estimated On-Road Price</p>
-        <div className="text-3xl font-black font-mono text-slate-900 mt-1">
-          {formatINR(totalOnRoadPrice)}
-        </div>
-        <p className="text-xs text-slate-500 mt-1">
-          Includes Ex-Showroom, RTO, Insurance & {selectedAccessories.length} accessories
-        </p>
+      {/* Unified Royal On-Road Hero Card */}
+      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+        <div className="px-5 pt-5 pb-4">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Estimated On-Road Price</p>
+              <div className="text-3xl font-black font-mono text-[#FFC700] mt-0.5">
+                {formatINR(totalOnRoadPrice)}
+              </div>
+            </div>
+            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-white border border-white/20">
+              {selectedAccessories.length} Accessories
+            </span>
+          </div>
+          <p className="text-xs text-white/75 mt-1">
+            Includes Ex-Showroom, RTO, Insurance & selected gear
+          </p>
 
-        <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-slate-100">
-          <div>
-            <p className="text-[10px] text-slate-500">Hunter Fund Balance</p>
-            <p className="text-xs font-bold font-mono text-emerald-700 mt-0.5">{formatINR(metrics.currentBalance)}</p>
-          </div>
-          <div>
-            <p className="text-[10px] text-slate-500">Remaining Balance Gap</p>
-            <p className="text-xs font-bold font-mono text-amber-700 mt-0.5">{formatINR(fundingGap)}</p>
+          <div className="mt-4">
+            <div className="flex justify-between text-[11px] mb-1.5">
+              <span className="text-white/75 font-semibold">Down Payment Progress</span>
+              <span className="font-mono font-black text-[#FFC700]">{formatPercent(downPaymentProgress)}</span>
+            </div>
+            <div className="w-full bg-white/20 rounded-full h-2.5 overflow-hidden">
+              <div
+                className="bg-[#FFC700] h-2.5 rounded-full transition-all duration-500"
+                style={{ width: `${downPaymentProgress}%` }}
+              />
+            </div>
           </div>
         </div>
 
-        {/* Progress bar */}
-        <div className="mt-3">
-          <div className="flex justify-between text-[11px] mb-1">
-            <span className="text-slate-500">Down Payment Progress</span>
-            <span className="font-mono font-bold text-emerald-700">{formatPercent(downPaymentProgress)}</span>
+        <div className="grid grid-cols-2 bg-[#00398A] divide-x divide-white/15">
+          <div className="px-4 py-3 text-center">
+            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Hunter Fund Balance</p>
+            <p className="text-sm font-bold font-mono text-white">{formatINR(metrics.currentBalance)}</p>
           </div>
-          <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200">
-            <div
-              className="bg-emerald-600 h-2 rounded-full transition-all duration-500"
-              style={{ width: `${downPaymentProgress}%` }}
-            />
+          <div className="px-4 py-3 text-center">
+            <p className="text-[10px] text-[#FFC700] uppercase tracking-wide mb-0.5">Remaining Gap</p>
+            <p className="text-sm font-bold font-mono text-[#FFC700]">{formatINR(fundingGap)}</p>
           </div>
         </div>
       </div>

@@ -3,11 +3,13 @@ import {
   Plus,
   Trash2,
   MapPin,
+  Building2,
 } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { formatINR } from '../../lib/formatters';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
+import { PageHeader } from '../common/PageHeader';
 
 export const DealerComparisonView: React.FC = () => {
   const {
@@ -59,23 +61,55 @@ export const DealerComparisonView: React.FC = () => {
     setNotes('');
   };
 
+  const preferredQuote = dealerQuotes.find((q) => q.is_preferred) || dealerQuotes[0];
+
   return (
     <div className="space-y-4 pb-12 max-w-lg mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 tracking-tight">Dealer Quotations</h2>
-          <p className="text-xs text-slate-500">Compare on-road quotes across showrooms</p>
+      <PageHeader
+        title="Dealer Quotations"
+        subtitle="Compare on-road quotes across showrooms"
+        icon={<Building2 className="w-4 h-4" />}
+        right={
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setIsAddOpen(true)}
+            icon={<Plus className="w-4 h-4 stroke-[3]" />}
+          >
+            Add Quote
+          </Button>
+        }
+      />
+
+      {preferredQuote && (
+        <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+          <div className="px-5 py-4 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Selected Showroom</p>
+              <p className="text-sm font-bold text-white truncate mt-0.5">{preferredQuote.dealer_name}</p>
+              <p className="text-[11px] text-[#FFC700] font-semibold mt-0.5 truncate">{preferredQuote.location}</p>
+            </div>
+            <div className="text-right shrink-0">
+              <p className="text-xl font-black font-mono text-[#FFC700]">{formatINR(preferredQuote.on_road_price)}</p>
+              <p className="text-[10px] text-white/75">Best Quote</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
+            <div className="px-3 py-2.5 text-center">
+              <p className="text-[10px] text-white/70 uppercase">Ex-Showroom</p>
+              <p className="text-xs font-bold font-mono text-white">{formatINR(preferredQuote.ex_showroom)}</p>
+            </div>
+            <div className="px-3 py-2.5 text-center">
+              <p className="text-[10px] text-white/70 uppercase">RTO + Ins</p>
+              <p className="text-xs font-bold font-mono text-white">{formatINR(preferredQuote.rto + preferredQuote.insurance)}</p>
+            </div>
+            <div className="px-3 py-2.5 text-center">
+              <p className="text-[10px] text-white/70 uppercase">Booking</p>
+              <p className="text-xs font-bold font-mono text-[#FFC700]">{formatINR(preferredQuote.booking_amount)}</p>
+            </div>
+          </div>
         </div>
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() => setIsAddOpen(true)}
-          icon={<Plus className="w-4 h-4 stroke-[3]" />}
-        >
-          Add Quote
-        </Button>
-      </div>
+      )}
 
       {/* Quote Cards */}
       <div className="space-y-3">
@@ -89,8 +123,8 @@ export const DealerComparisonView: React.FC = () => {
               key={q.id}
               className={`bg-white border rounded-3xl p-5 space-y-3 transition-all shadow-card ${
                 q.is_preferred
-                  ? 'border-emerald-300 bg-emerald-50/40 ring-1 ring-emerald-300'
-                  : 'border-slate-200/80'
+                  ? 'border-[#0047AB] ring-1 ring-[#0047AB]/25'
+                  : 'border-slate-200'
               }`}
             >
               <div className="flex items-start justify-between">

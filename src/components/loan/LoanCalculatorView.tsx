@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Calculator } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { formatINR } from '../../lib/formatters';
+import { PageHeader } from '../common/PageHeader';
 
 const PRESET_TENURES = [12, 24, 36, 48];
 
@@ -51,46 +52,48 @@ export const LoanCalculatorView: React.FC = () => {
 
   return (
     <div className="space-y-4 pb-12 max-w-lg mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 tracking-tight">Bike Loan Calculator</h2>
-          <p className="text-xs text-slate-500">Calculate EMI & finance for remaining amount</p>
-        </div>
-        <button
-          onClick={handleResetExample}
-          title="Reset"
-          className="w-9 h-9 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 active:scale-95 transition-all tap-highlight shadow-sm"
-        >
-          <RotateCcw className="w-4 h-4" />
-        </button>
-      </div>
+      <PageHeader
+        title="Bike Loan Calculator"
+        subtitle="Calculate EMI & finance for remaining amount"
+        icon={<Calculator className="w-4 h-4" />}
+        right={
+          <button
+            onClick={handleResetExample}
+            title="Reset"
+            className="w-9 h-9 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#0047AB] hover:border-[#0047AB]/40 active:scale-95 transition-all tap-highlight shadow-sm"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </button>
+        }
+      />
 
-      {/* Main EMI Hero Card */}
-      <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-card">
-        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Monthly EMI</p>
-        <div className="flex items-baseline gap-1 mt-1">
-          <span className="text-3xl font-black font-mono text-emerald-700">
-            {formatINR(emi)}
-          </span>
-          <span className="text-xs text-slate-500">/month</span>
+      {/* Unified Royal EMI Hero Card */}
+      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+        <div className="px-5 pt-5 pb-4">
+          <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Monthly EMI</p>
+          <div className="flex items-baseline gap-1.5 mt-0.5">
+            <span className="text-3xl font-black font-mono text-[#FFC700]">
+              {formatINR(emi)}
+            </span>
+            <span className="text-xs text-white/75">/month</span>
+          </div>
+          <p className="text-xs text-white/75 mt-1">
+            For {tenure} months at {rate}% annual interest
+          </p>
         </div>
-        <p className="text-xs text-slate-500 mt-1">
-          For {tenure} months at {rate}% annual interest
-        </p>
 
-        <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100">
-          <div>
-            <p className="text-[10px] text-slate-500">Interest</p>
-            <p className="text-xs font-bold font-mono text-amber-700 mt-0.5">{formatINR(totalInterest)}</p>
+        <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] text-white/70 uppercase">Interest</p>
+            <p className="text-xs font-bold font-mono text-[#FFC700] mt-0.5">{formatINR(totalInterest)}</p>
           </div>
-          <div>
-            <p className="text-[10px] text-slate-500">Total Loan</p>
-            <p className="text-xs font-bold font-mono text-slate-900 mt-0.5">{formatINR(totalRepayment)}</p>
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] text-white/70 uppercase">Total Loan</p>
+            <p className="text-xs font-bold font-mono text-white mt-0.5">{formatINR(totalRepayment)}</p>
           </div>
-          <div>
-            <p className="text-[10px] text-slate-500">Total Cost</p>
-            <p className="text-xs font-bold font-mono text-emerald-700 mt-0.5">{formatINR(totalCostOfPurchase)}</p>
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] text-white/70 uppercase">Total Cost</p>
+            <p className="text-xs font-bold font-mono text-white mt-0.5">{formatINR(totalCostOfPurchase)}</p>
           </div>
         </div>
       </div>

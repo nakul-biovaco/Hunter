@@ -37,7 +37,7 @@ export const DashboardView: React.FC = () => {
   const completedTasks = checklist.filter((t) => t.status === 'completed').length;
 
   return (
-    <div className="space-y-4 pb-6">
+    <div className="space-y-4 pb-12 max-w-lg mx-auto">
       {/* 1. Hero Balance & Cash Split */}
       <HeroProgressBar />
 

@@ -4,11 +4,13 @@ import {
   Clock,
   CheckCircle2,
   Trash2,
+  CheckSquare,
 } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { formatDate } from '../../lib/formatters';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
+import { PageHeader } from '../common/PageHeader';
 import { ChecklistItem, ChecklistStatus } from '../../types';
 
 export const PurchaseChecklistView: React.FC = () => {
@@ -58,22 +60,61 @@ export const PurchaseChecklistView: React.FC = () => {
     setNewNotes('');
   };
 
+  const completionPct = checklist.length > 0 ? Math.round((completedCount / checklist.length) * 100) : 0;
+
   return (
     <div className="space-y-4 pb-12 max-w-lg mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 tracking-tight">Delivery Checklist</h2>
-          <p className="text-xs text-slate-500">{completedCount} of {checklist.length} steps complete</p>
+      <PageHeader
+        title="Delivery Checklist"
+        subtitle={`${completedCount} of ${checklist.length} delivery steps complete`}
+        icon={<CheckSquare className="w-4 h-4" />}
+        right={
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setIsAddOpen(true)}
+            icon={<Plus className="w-4 h-4 stroke-[3]" />}
+          >
+            Add Task
+          </Button>
+        }
+      />
+
+      {/* Unified Royal Delivery Progress Hero Card */}
+      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+        <div className="px-5 pt-4 pb-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Delivery Readiness</p>
+              <p className="text-2xl font-black font-mono text-[#FFC700] mt-0.5">
+                {completedCount}/{checklist.length} Steps
+              </p>
+            </div>
+            <span className="text-sm font-black font-mono text-[#FFC700] bg-white/15 px-3 py-1 rounded-full border border-white/20">
+              {completionPct}%
+            </span>
+          </div>
+          <div className="mt-3 w-full bg-white/20 rounded-full h-2.5 overflow-hidden">
+            <div
+              className="bg-[#FFC700] h-2.5 rounded-full transition-all duration-500"
+              style={{ width: `${completionPct}%` }}
+            />
+          </div>
         </div>
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() => setIsAddOpen(true)}
-          icon={<Plus className="w-4 h-4 stroke-[3]" />}
-        >
-          Add Task
-        </Button>
+        <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
+          <div className="px-3 py-2.5 text-center">
+            <p className="text-[10px] text-white/70 uppercase">Done</p>
+            <p className="text-xs font-bold font-mono text-[#FFC700]">{completedCount}</p>
+          </div>
+          <div className="px-3 py-2.5 text-center">
+            <p className="text-[10px] text-white/70 uppercase">In Progress</p>
+            <p className="text-xs font-bold font-mono text-white">{inProgressCount}</p>
+          </div>
+          <div className="px-3 py-2.5 text-center">
+            <p className="text-[10px] text-white/70 uppercase">Pending</p>
+            <p className="text-xs font-bold font-mono text-white">{pendingCount}</p>
+          </div>
+        </div>
       </div>
 
       {/* Progress Pills */}
@@ -82,8 +123,8 @@ export const PurchaseChecklistView: React.FC = () => {
           onClick={() => setActiveFilter('all')}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
             activeFilter === 'all'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
+              ? 'bg-[#0047AB] text-white shadow-sm'
+              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0047AB]/40'
           }`}
         >
           All ({checklist.length})
@@ -92,8 +133,8 @@ export const PurchaseChecklistView: React.FC = () => {
           onClick={() => setActiveFilter('completed')}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
             activeFilter === 'completed'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
+              ? 'bg-[#0047AB] text-white shadow-sm'
+              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0047AB]/40'
           }`}
         >
           Completed ({completedCount})
@@ -102,8 +143,8 @@ export const PurchaseChecklistView: React.FC = () => {
           onClick={() => setActiveFilter('in_progress')}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
             activeFilter === 'in_progress'
-              ? 'bg-amber-500 text-white shadow-sm'
-              : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
+              ? 'bg-[#FF5E1A] text-white shadow-sm'
+              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#FF5E1A]/40'
           }`}
         >
           In Progress ({inProgressCount})
@@ -112,8 +153,8 @@ export const PurchaseChecklistView: React.FC = () => {
           onClick={() => setActiveFilter('pending')}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
             activeFilter === 'pending'
-              ? 'bg-slate-700 text-white shadow-sm'
-              : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
+              ? 'bg-[#D91E2A] text-white shadow-sm'
+              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#D91E2A]/40'
           }`}
         >
           Pending ({pendingCount})

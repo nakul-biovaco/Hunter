@@ -6,10 +6,12 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   X,
+  CalendarDays,
 } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { formatINR, formatDate, getTodayString } from '../../lib/formatters';
 import { Button } from '../common/Button';
+import { PageHeader } from '../common/PageHeader';
 import { DaySavingsSummary, Transaction } from '../../types';
 import { TransactionFormModal } from '../transactions/TransactionFormModal';
 
@@ -100,43 +102,77 @@ export const SavingsCalendarView: React.FC = () => {
     return days;
   }, [year, month, dailyTransactionsMap, metrics.dailyRequiredSavings, todayStr]);
 
+  const monthSummary = useMemo(() => {
+    let achieved = 0;
+    let partial = 0;
+    let netTotal = 0;
+    calendarDays.forEach((d) => {
+      if (!d) return;
+      netTotal += d.netSavings;
+      if (d.status === 'achieved') achieved++;
+      else if (d.status === 'partial') partial++;
+    });
+    return { achieved, partial, netTotal };
+  }, [calendarDays]);
+
   const weekDayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
   return (
-    <div className="space-y-4 pb-12">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 tracking-tight">Savings Calendar</h2>
-          <p className="text-xs text-slate-500">Track your daily savings consistency</p>
-        </div>
-        <button
-          onClick={jumpToToday}
-          className="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:text-slate-900 tap-highlight shadow-sm"
-        >
-          Today
-        </button>
-      </div>
+    <div className="space-y-4 pb-12 max-w-lg mx-auto">
+      <PageHeader
+        title="Savings Calendar"
+        subtitle="Track your daily savings consistency"
+        icon={<CalendarDays className="w-4 h-4" />}
+        right={
+          <Button variant="secondary" size="sm" onClick={jumpToToday}>
+            Today
+          </Button>
+        }
+      />
 
-      {/* Month Navigator Card */}
-      <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-card">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-bold text-slate-900">{monthName}</h3>
-          <div className="flex items-center gap-1">
+      {/* Unified Royal Month Summary Card */}
+      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+        <div className="px-5 py-4 flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">{monthName}</p>
+            <p className="text-2xl font-black font-mono text-[#FFC700] mt-0.5">
+              {formatINR(monthSummary.netTotal)}
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
             <button
               onClick={prevMonth}
-              className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 active:scale-95 transition-all tap-highlight"
+              className="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-white hover:bg-white/25 active:scale-95 transition-all tap-highlight"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={nextMonth}
-              className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 active:scale-95 transition-all tap-highlight"
+              className="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-white hover:bg-white/25 active:scale-95 transition-all tap-highlight"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>
+
+        <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
+          <div className="px-3 py-2.5 text-center">
+            <p className="text-[10px] text-white/70 uppercase">Targets Hit</p>
+            <p className="text-xs font-bold font-mono text-[#FFC700]">{monthSummary.achieved} days</p>
+          </div>
+          <div className="px-3 py-2.5 text-center">
+            <p className="text-[10px] text-white/70 uppercase">Partial</p>
+            <p className="text-xs font-bold font-mono text-white">{monthSummary.partial} days</p>
+          </div>
+          <div className="px-3 py-2.5 text-center">
+            <p className="text-[10px] text-white/70 uppercase">Daily Goal</p>
+            <p className="text-xs font-bold font-mono text-white">{formatINR(metrics.dailyRequiredSavings)}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Calendar Grid Card */}
+      <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-card">
 
         {/* Legend */}
         <div className="flex items-center justify-between text-[10px] text-slate-500 mb-4 px-1">

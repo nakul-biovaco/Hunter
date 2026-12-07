@@ -23,6 +23,7 @@ import {
 import { useHunter } from '../../context/HunterContext';
 import { calculateSavingsScore } from '../../lib/savings-score';
 import { SavingsScoreGauge } from './SavingsScoreGauge';
+import { PageHeader } from '../common/PageHeader';
 import { formatINR, formatDate } from '../../lib/formatters';
 
 export const SavingsScoreView: React.FC = () => {
@@ -67,21 +68,16 @@ export const SavingsScoreView: React.FC = () => {
 
   return (
     <div className="space-y-4 pb-12 max-w-lg mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-slate-900 tracking-tight">SAVESCORE</h2>
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${savingsScore.badgeClass}`}>
-              {savingsScore.grade}
-            </span>
-          </div>
-          <p className="text-xs text-slate-500">300–900 savings discipline & ability index</p>
-        </div>
-        <div className="w-9 h-9 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
-          <Gauge className="w-5 h-5" />
-        </div>
-      </div>
+      <PageHeader
+        title="SAVESCORE"
+        subtitle="300–900 savings discipline & ability index"
+        icon={<Gauge className="w-4 h-4" />}
+        right={
+          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${savingsScore.badgeClass}`}>
+            {savingsScore.grade}
+          </span>
+        }
+      />
 
       {/* Main SAVESCORE Gauge Card */}
       <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-card border-t-4 border-t-[#0047AB]">

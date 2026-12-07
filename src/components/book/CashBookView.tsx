@@ -32,6 +32,7 @@ import { formatINR, formatDate, getTodayString } from '../../lib/formatters';
 import { maskPersonName, maskCurrency } from '../../lib/security';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
+import { PageHeader } from '../common/PageHeader';
 
 export const CashBookView: React.FC = () => {
   const {
@@ -322,24 +323,24 @@ export const CashBookView: React.FC = () => {
 
   return (
     <div className="space-y-4 pb-12 max-w-lg mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 tracking-tight">Cash & Book Khata</h2>
-          <p className="text-xs text-slate-500">Cash in Hand vs Bahar Diya Paisa (Kisse Kitne Lene Hain)</p>
-        </div>
-        <Button
-          variant="primary"
-          size="sm"
-          icon={<Plus className="w-4 h-4 stroke-[3]" />}
-          onClick={() => {
-            setGiveError('');
-            setIsGiveModalOpen(true);
-          }}
-        >
-          Give in Book
-        </Button>
-      </div>
+      <PageHeader
+        title="Cash & Book Khata"
+        subtitle="Cash in Hand vs kisse kitne lene hain"
+        icon={<BookOpen className="w-4 h-4" />}
+        right={
+          <Button
+            variant="primary"
+            size="sm"
+            icon={<Plus className="w-4 h-4 stroke-[3]" />}
+            onClick={() => {
+              setGiveError('');
+              setIsGiveModalOpen(true);
+            }}
+          >
+            Give in Book
+          </Button>
+        }
+      />
 
       {/* Security Control Ribbon */}
       <div className="bg-white border border-slate-200/80 rounded-2xl p-3 shadow-card flex flex-wrap items-center justify-between gap-2">
@@ -354,8 +355,8 @@ export const CashBookView: React.FC = () => {
             onClick={togglePrivacyMask}
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
               isPrivacyMasked
-                ? 'bg-slate-900 text-white border-slate-900'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                ? 'bg-[#0047AB] text-white border-[#0047AB]'
+                : 'bg-[#F9F8F4] text-[#0F2557] border-slate-200 hover:border-[#0047AB]/40'
             }`}
           >
             {isPrivacyMasked ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
