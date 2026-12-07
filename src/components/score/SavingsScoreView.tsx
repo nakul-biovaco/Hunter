@@ -84,7 +84,9 @@ export const SavingsScoreView: React.FC = () => {
       </div>
 
       {/* Main SAVESCORE Gauge Card */}
-      <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-card">
+      <div className="bg-white border-2 border-[#FFC700] rounded-3xl overflow-hidden shadow-card">
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#D91E2A] via-[#FF5E1A] via-[#FFC700] to-[#0047AB]" />
+        <div className="p-5">
         <SavingsScoreGauge
           score={savingsScore.score}
           grade={savingsScore.grade}
@@ -113,10 +115,11 @@ export const SavingsScoreView: React.FC = () => {
           </div>
           <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-2.5 text-center">
             <p className="text-[10px] text-slate-500 font-semibold">Liquid Cash</p>
-            <p className="text-xs font-black font-mono text-slate-900 mt-0.5">
+            <p className="text-xs font-black font-mono text-[#0047AB] mt-0.5">
               {Math.round(savingsScore.cashLiquidityRatio * 100)}%
             </p>
           </div>
+        </div>
         </div>
       </div>
 

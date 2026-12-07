@@ -43,29 +43,29 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside className="hidden lg:flex flex-col w-64 border-r border-slate-200 bg-white p-4 min-h-[calc(100vh-60px)]">
-      {/* Target Progress Mini-Card (Hunter 350 Mumbai Yellow) */}
-      <div className="bg-[#121212] text-white border border-[#121212] rounded-2xl p-4 mb-4 shadow-card">
+      {/* Target Progress Mini-Card (Hunter 350 Mumbai Yellow + Cobalt) */}
+      <div className="bg-[#0047AB] text-white border-2 border-[#FFC700] rounded-2xl p-4 mb-4 shadow-card">
         <div className="flex items-center justify-between text-xs mb-2">
-          <span className="font-semibold text-white/90">Hunter 350 Goal</span>
-          <span className="font-mono text-[#FFC700] font-bold">
+          <span className="font-bold text-white">Hunter 350 Goal</span>
+          <span className="font-mono text-[#FFC700] font-black">
             {formatPercent(metrics.progressPercentage)}
           </span>
         </div>
-        <div className="w-full bg-white/15 rounded-full h-2 mb-3 overflow-hidden">
+        <div className="w-full bg-white/20 rounded-full h-2.5 mb-3 overflow-hidden">
           <div
-            className="bg-gradient-to-r from-[#FFC700] to-[#FF5E1A] h-2 rounded-full transition-all duration-300"
+            className="bg-gradient-to-r from-[#FFC700] via-[#FF5E1A] to-[#D91E2A] h-2.5 rounded-full transition-all duration-300"
             style={{ width: `${Math.min(100, metrics.progressPercentage)}%` }}
           />
         </div>
         <div className="flex items-center justify-between text-xs">
           <div>
-            <div className="text-[10px] text-white/55">Saved</div>
-            <div className="font-mono font-bold text-[#FFC700] text-xs">
+            <div className="text-[10px] text-white/70">Saved</div>
+            <div className="font-mono font-black text-[#FFC700] text-xs">
               {formatINR(metrics.currentBalance)}
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[10px] text-white/55">Goal</div>
+            <div className="text-[10px] text-white/70">Goal</div>
             <div className="font-mono font-bold text-white text-xs">
               {formatINR(metrics.targetAmount)}
             </div>

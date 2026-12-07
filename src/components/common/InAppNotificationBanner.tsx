@@ -37,21 +37,21 @@ export const InAppNotificationBanner: React.FC = () => {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="pointer-events-auto bg-white/95 backdrop-blur-xl border border-emerald-200 rounded-2xl p-4 shadow-elevated flex items-start justify-between gap-3 animate-slide-up"
+          className="pointer-events-auto bg-[#0047AB] text-white border-2 border-[#FFC700] rounded-2xl p-4 shadow-elevated flex items-start justify-between gap-3 animate-slide-up"
         >
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-8 h-8 rounded-xl bg-[#FFC700] text-[#0047AB] flex items-center justify-center shrink-0 mt-0.5">
               <Bike className="w-4 h-4" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-slate-900 tracking-tight">{toast.title}</h4>
-              <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">{toast.body}</p>
+              <h4 className="text-xs font-bold text-[#FFC700] tracking-tight">{toast.title}</h4>
+              <p className="text-[11px] text-white/90 mt-0.5 leading-relaxed">{toast.body}</p>
             </div>
           </div>
 
           <button
             onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-            className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 shrink-0 tap-highlight"
+            className="w-6 h-6 rounded-full bg-[#D91E2A] flex items-center justify-center text-white shrink-0 tap-highlight"
           >
             <X className="w-3.5 h-3.5" />
           </button>

@@ -40,7 +40,7 @@ export const Layout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-app-bg text-slate-900 flex flex-col font-sans">
+    <div className="min-h-screen text-[#121212] flex flex-col font-sans">
       {/* Top Navbar - mobile */}
       <Navbar />
 

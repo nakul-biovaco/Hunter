@@ -22,13 +22,13 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 }
 
-// 5 SAVESCORE tiers across 0..180 degrees (Hunter 350 Mumbai Yellow Edition Palette)
+// 5 SAVESCORE tiers across 0..180 degrees (4-Color Mumbai Yellow Core Palette)
 const BANDS = [
-  { startScore: 300, endScore: 560, color: '#D91E2A' }, // Needs Focus (Crimson Red)
-  { startScore: 560, endScore: 670, color: '#FF5E1A' }, // Fair (Signal Orange)
+  { startScore: 300, endScore: 560, color: '#D91E2A' }, // Needs Focus (Red)
+  { startScore: 560, endScore: 670, color: '#FF5E1A' }, // Fair (Orange)
   { startScore: 670, endScore: 750, color: '#FFC700' }, // Good (Mumbai Yellow)
-  { startScore: 750, endScore: 820, color: '#0047AB' }, // Excellent (Cobalt Blue)
-  { startScore: 820, endScore: 900, color: '#121212' }, // Prime Elite (Stealth Black)
+  { startScore: 750, endScore: 820, color: '#3B7DF2' }, // Excellent (Bright Cobalt)
+  { startScore: 820, endScore: 900, color: '#0047AB' }, // Prime Elite (Deep Cobalt)
 ];
 
 export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({

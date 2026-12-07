@@ -16,17 +16,17 @@ export default {
           black: '#121212',
         },
         app: {
-          bg: '#F7F7F5',
+          bg: '#FFF8DB',
           surface: '#FFFFFF',
           card: '#FFFFFF',
-          border: '#E4E4DD',
-          borderLight: '#F1F1EC',
+          border: '#FFE082',
+          borderLight: '#FFF0B3',
         },
         accent: {
           green: '#0047AB',
           greenLight: '#FFC700',
-          greenDark: '#121212',
-          greenMuted: 'rgba(0, 71, 171, 0.08)',
+          greenDark: '#002B6B',
+          greenMuted: 'rgba(0, 71, 171, 0.10)',
         },
         slate: {
           50: '#F7F7F5',
@@ -91,10 +91,10 @@ export default {
         '4xl': '32px',
       },
       boxShadow: {
-        card: '0 2px 6px rgba(18, 18, 18, 0.06), 0 8px 20px -4px rgba(18, 18, 18, 0.05)',
-        elevated: '0 10px 25px -3px rgba(18, 18, 18, 0.14), 0 4px 6px -2px rgba(18, 18, 18, 0.05)',
-        fab: '0 6px 22px rgba(255, 199, 0, 0.48), 0 2px 6px rgba(18, 18, 18, 0.25)',
-        sheet: '0 -10px 35px rgba(18, 18, 18, 0.16)',
+        card: '0 3px 10px rgba(0, 71, 171, 0.08), 0 8px 22px -4px rgba(255, 94, 26, 0.08)',
+        elevated: '0 12px 28px -4px rgba(0, 71, 171, 0.18), 0 4px 10px -2px rgba(255, 199, 0, 0.20)',
+        fab: '0 6px 22px rgba(255, 94, 26, 0.45), 0 3px 10px rgba(255, 199, 0, 0.55)',
+        sheet: '0 -10px 35px rgba(0, 71, 171, 0.18)',
       },
       keyframes: {
         'bounce-sm': {

@@ -395,66 +395,66 @@ export const CashBookView: React.FC = () => {
       )}
 
       {/* Split Summary: Total Net Fund = Cash in Hand + Balance in Book */}
-      <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-card space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="bg-white border-2 border-[#FFC700] rounded-3xl overflow-hidden shadow-card">
+        <div className="bg-[#FFC700] px-5 py-3.5 flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Net Fund (Book Value)</p>
-            <p className="text-2xl font-black font-mono text-slate-900 mt-0.5">{fmtAmt(metrics.currentBalance)}</p>
+            <p className="text-[10px] font-extrabold text-[#003888] uppercase tracking-wider">Total Net Fund (Book Value)</p>
+            <p className="text-2xl font-black font-mono text-[#002B6B] mt-0.5">{fmtAmt(metrics.currentBalance)}</p>
           </div>
-          <div className="text-right">
-            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              {metrics.liquidPercentage}% Liquid
-            </span>
-          </div>
+          <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-[#0047AB] text-[#FFC700]">
+            {metrics.liquidPercentage}% Liquid
+          </span>
         </div>
 
-        {/* Stacked Liquid vs Book bar */}
-        <div className="w-full h-3 bg-amber-200 rounded-full overflow-hidden flex border border-slate-200">
-          <div
-            className="h-full bg-emerald-600 transition-all duration-500"
-            style={{ width: `${metrics.liquidPercentage}%` }}
-          />
+        <div className="p-4 space-y-3">
+          {/* Stacked Liquid vs Book bar */}
+          <div className="w-full h-3 bg-[#FF5E1A] rounded-full overflow-hidden flex border border-[#0047AB]/20">
+            <div
+              className="h-full bg-[#0047AB] transition-all duration-500"
+              style={{ width: `${metrics.liquidPercentage}%` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="p-3.5 rounded-2xl bg-[#0047AB] text-white shadow-sm">
+              <div className="flex items-center gap-1.5 text-[#FFC700] mb-1">
+                <Wallet className="w-4 h-4" />
+                <span className="text-[11px] font-bold uppercase">Cash in Hand</span>
+              </div>
+              <p className={`text-lg font-black font-mono ${metrics.cashInHand < 0 ? 'text-[#FFC700]' : 'text-white'}`}>
+                {fmtAmt(metrics.cashInHand)}
+              </p>
+              <p className="text-[10px] text-white/75 mt-0.5">Ready cash/bank for Hunter</p>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-[#FF5E1A] text-white shadow-sm">
+              <div className="flex items-center gap-1.5 text-[#FFC700] mb-1">
+                <BookOpen className="w-4 h-4" />
+                <span className="text-[11px] font-bold uppercase">Balance in Book</span>
+              </div>
+              <p className="text-lg font-black font-mono text-white">{fmtAmt(metrics.balanceInBook)}</p>
+              <p className="text-[10px] text-white/85 mt-0.5">
+                {counts.active} {counts.active === 1 ? 'person' : 'people'} to collect
+              </p>
+            </div>
+          </div>
+
+          {metrics.overdueBookAmount > 0 && (
+            <div className="p-3 rounded-2xl bg-[#D91E2A] text-white flex items-center justify-between text-xs shadow-sm">
+              <div className="flex items-center gap-2 font-bold">
+                <AlertTriangle className="w-4 h-4 text-[#FFC700] shrink-0" />
+                <span>{counts.overdue} overdue · {fmtAmt(metrics.overdueBookAmount)} past due date</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFilterTab('overdue')}
+                className="font-black underline text-[#FFC700] shrink-0"
+              >
+                View
+              </button>
+            </div>
+          )}
         </div>
-
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-            <div className="flex items-center gap-1.5 text-emerald-800 mb-1">
-              <Wallet className="w-4 h-4" />
-              <span className="text-[11px] font-bold uppercase">Cash in Hand</span>
-            </div>
-            <p className={`text-lg font-black font-mono ${metrics.cashInHand < 0 ? 'text-rose-700' : 'text-emerald-800'}`}>
-              {fmtAmt(metrics.cashInHand)}
-            </p>
-            <p className="text-[10px] text-emerald-700/80 mt-0.5">Ready cash/bank for Hunter</p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200">
-            <div className="flex items-center gap-1.5 text-amber-800 mb-1">
-              <BookOpen className="w-4 h-4" />
-              <span className="text-[11px] font-bold uppercase">Balance in Book</span>
-            </div>
-            <p className="text-lg font-black font-mono text-amber-900">{fmtAmt(metrics.balanceInBook)}</p>
-            <p className="text-[10px] text-amber-800/80 mt-0.5">
-              {counts.active} {counts.active === 1 ? 'person' : 'people'} to collect from
-            </p>
-          </div>
-        </div>
-
-        {metrics.overdueBookAmount > 0 && (
-          <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between text-xs text-rose-800">
-            <div className="flex items-center gap-2 font-semibold">
-              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>{counts.overdue} overdue recovery · {fmtAmt(metrics.overdueBookAmount)} past due date</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setFilterTab('overdue')}
-              className="font-bold underline shrink-0"
-            >
-              View
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Filter & Search */}

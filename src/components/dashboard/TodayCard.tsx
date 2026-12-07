@@ -29,7 +29,8 @@ export const TodayCard: React.FC = () => {
   };
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-card">
+    <div className="bg-white border-2 border-[#FFC700] rounded-3xl p-5 shadow-card relative overflow-hidden">
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#FF5E1A] via-[#FFC700] to-[#0047AB]" />
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div>
@@ -117,7 +118,7 @@ export const TodayCard: React.FC = () => {
             <button
               key={val}
               onClick={() => handleQuickAdd(val)}
-              className="py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold font-mono text-slate-800 hover:border-emerald-400 hover:text-emerald-700 hover:bg-emerald-50 active:scale-95 transition-all pill-active shadow-sm"
+              className="py-2.5 rounded-xl bg-[#FFC700]/15 border border-[#FFC700] text-xs font-black font-mono text-[#002B6B] hover:bg-[#FFC700] hover:text-[#121212] active:scale-95 transition-all pill-active shadow-sm"
             >
               +{val >= 1000 ? `₹${val/1000}K` : `₹${val}`}
             </button>
@@ -125,7 +126,7 @@ export const TodayCard: React.FC = () => {
         </div>
         <button
           onClick={() => setIsQuickAddOpen(true)}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#FFC700] hover:bg-[#FFD028] text-[#121212] border border-[#121212]/15 font-black text-sm active:scale-[0.98] transition-all pill-active shadow-sm"
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-gradient-to-r from-[#FF5E1A] to-[#D91E2A] hover:opacity-95 text-white font-black text-sm active:scale-[0.98] transition-all pill-active shadow-sm"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
           Add Custom Amount

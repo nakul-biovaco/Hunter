@@ -9,12 +9,12 @@ export const MilestonesCard: React.FC = () => {
   const achievedCount = milestones.filter((m) => m.isAchieved).length;
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-card">
+    <div className="bg-white border-2 border-[#0047AB]/20 rounded-3xl p-5 shadow-card">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
-            <Trophy className="w-4 h-4 text-amber-600" />
+          <div className="w-8 h-8 rounded-xl bg-[#FFC700] flex items-center justify-center shadow-sm">
+            <Trophy className="w-4 h-4 text-[#0047AB]" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900">Milestones</h3>
