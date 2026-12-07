@@ -22,13 +22,13 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 }
 
-// 5 SAVESCORE tiers across 0..180 degrees
+// 5 SAVESCORE tiers across 0..180 degrees (Hunter 350 Mumbai Yellow Edition Palette)
 const BANDS = [
-  { startScore: 300, endScore: 560, color: '#e11d48' }, // Needs Focus
-  { startScore: 560, endScore: 670, color: '#f59e0b' }, // Fair
-  { startScore: 670, endScore: 750, color: '#3b82f6' }, // Good
-  { startScore: 750, endScore: 820, color: '#10b981' }, // Excellent
-  { startScore: 820, endScore: 900, color: '#047857' }, // Prime Elite
+  { startScore: 300, endScore: 560, color: '#D91E2A' }, // Needs Focus (Crimson Red)
+  { startScore: 560, endScore: 670, color: '#FF5E1A' }, // Fair (Signal Orange)
+  { startScore: 670, endScore: 750, color: '#FFC700' }, // Good (Mumbai Yellow)
+  { startScore: 750, endScore: 820, color: '#0047AB' }, // Excellent (Cobalt Blue)
+  { startScore: 820, endScore: 900, color: '#121212' }, // Prime Elite (Stealth Black)
 ];
 
 export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({
@@ -125,7 +125,7 @@ export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({
             <text x="186" y="45" fontSize="9.5" fontWeight="600" fill="#94a3b8" textAnchor="middle">
               750
             </text>
-            <text x="220" y="128" fontSize="10" fontWeight="700" fill="#047857" textAnchor="middle">
+            <text x="220" y="128" fontSize="10" fontWeight="700" fill="#121212" textAnchor="middle">
               900
             </text>
           </>

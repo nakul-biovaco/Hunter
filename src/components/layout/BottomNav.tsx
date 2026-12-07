@@ -144,16 +144,16 @@ export const BottomNav: React.FC = () => {
             </span>
           </button>
 
-          {/* Tab 3: Center Action (+) - Dead Center Column 3 */}
+          {/* Tab 3: Center Action (+) - Mumbai Yellow FAB */}
           <div className="flex flex-col items-center justify-start h-full">
             <button
               onClick={() => setIsQuickAddOpen(true)}
-              className="w-12 h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center active:scale-90 transition-transform -translate-y-3.5 shadow-fab"
+              className="w-12 h-12 rounded-full bg-[#FFC700] hover:bg-[#FFD028] text-[#121212] border-2 border-[#121212] flex items-center justify-center active:scale-90 transition-transform -translate-y-3.5 shadow-fab"
               title="Add Deposit"
             >
               <Plus className="w-6 h-6 stroke-[3]" />
             </button>
-            <span className="text-[10px] font-bold text-emerald-700 -mt-2">
+            <span className="text-[10px] font-black text-[#121212] -mt-2">
               Save
             </span>
           </div>

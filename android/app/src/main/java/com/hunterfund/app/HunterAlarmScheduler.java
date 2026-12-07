@@ -63,7 +63,7 @@ public final class HunterAlarmScheduler {
             ch.enableVibration(true);
             ch.setVibrationPattern(new long[]{0, 350, 150, 350});
             ch.enableLights(true);
-            ch.setLightColor(Color.parseColor("#10b981"));
+            ch.setLightColor(Color.parseColor("#FFC700"));
             ch.setSound(null, null);
             ch.setShowBadge(true);
             nm.createNotificationChannel(ch);
@@ -81,7 +81,7 @@ public final class HunterAlarmScheduler {
             ch.enableVibration(true);
             ch.setVibrationPattern(new long[]{0, 400, 150, 400, 150, 400});
             ch.enableLights(true);
-            ch.setLightColor(Color.parseColor("#10b981"));
+            ch.setLightColor(Color.parseColor("#FFC700"));
 
             Uri soundUri = Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + context.getPackageName() + "/raw/hunter_alert");
             AudioAttributes attrs = new AudioAttributes.Builder()
@@ -123,7 +123,7 @@ public final class HunterAlarmScheduler {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_notification)
-            .setColor(Color.parseColor("#10b981"))
+            .setColor(Color.parseColor("#FFC700"))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(new NotificationCompat.BigTextStyle()
@@ -139,7 +139,7 @@ public final class HunterAlarmScheduler {
             .setOngoing(ongoing)
             .setOnlyAlertOnce(onlyAlertOnce)
             .setVibrate(new long[]{0, 350, 150, 350})
-            .setLights(Color.parseColor("#10b981"), 1000, 1000)
+            .setLights(Color.parseColor("#FFC700"), 1000, 1000)
             .addAction(0, "Record Deposit", contentIntent);
 
         try {

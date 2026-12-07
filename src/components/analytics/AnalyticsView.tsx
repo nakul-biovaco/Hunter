@@ -207,20 +207,20 @@ export const AnalyticsView: React.FC = () => {
             <AreaChart data={cumulativeData}>
               <defs>
                 <linearGradient id="appGreenGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#059669" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#059669" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#0047AB" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#FFC700" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-              <XAxis dataKey="date" stroke="#94a3b8" fontSize={10} />
-              <YAxis stroke="#94a3b8" fontSize={10} tickFormatter={(v) => `₹${v / 1000}k`} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E2DC" />
+              <XAxis dataKey="date" stroke="#64645E" fontSize={10} />
+              <YAxis stroke="#64645E" fontSize={10} tickFormatter={(v) => `₹${v / 1000}k`} />
               <Tooltip
                 contentStyle={{
                   backgroundColor: '#ffffff',
-                  borderColor: '#e2e8f0',
+                  borderColor: '#E2E2DC',
                   borderRadius: '16px',
-                  color: '#0f172a',
-                  boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+                  color: '#121212',
+                  boxShadow: '0 4px 20px rgba(18,18,18,0.08)',
                   fontSize: '12px',
                 }}
                 formatter={(val: any) => [formatINR(val), 'Balance']}
@@ -228,7 +228,7 @@ export const AnalyticsView: React.FC = () => {
               <Area
                 type="monotone"
                 dataKey="balance"
-                stroke="#059669"
+                stroke="#0047AB"
                 strokeWidth={2.5}
                 fillOpacity={1}
                 fill="url(#appGreenGrad)"
@@ -236,9 +236,9 @@ export const AnalyticsView: React.FC = () => {
               <Line
                 type="monotone"
                 dataKey="target"
-                stroke="#d97706"
+                stroke="#FF5E1A"
                 strokeDasharray="4 4"
-                strokeWidth={1.5}
+                strokeWidth={1.8}
                 dot={false}
               />
             </AreaChart>
@@ -270,8 +270,8 @@ export const AnalyticsView: React.FC = () => {
                 formatter={(val: any) => formatINR(val)}
               />
               <Legend wrapperStyle={{ fontSize: '11px', color: '#64748b' }} />
-              <Bar dataKey="deposits" fill="#059669" name="Deposits" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="withdrawals" fill="#e11d48" name="Expenses" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="deposits" fill="#0047AB" name="Deposits" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="withdrawals" fill="#D91E2A" name="Expenses" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

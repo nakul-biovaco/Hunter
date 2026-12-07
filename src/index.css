@@ -8,8 +8,8 @@
   }
 
   html, body {
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #F7F7F5;
+    color: #121212;
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
@@ -17,11 +17,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Slim light scrollbar */
+  /* Slim scrollbar */
   ::-webkit-scrollbar { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  ::-webkit-scrollbar-thumb { background: #CCCCC4; border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #8F8F88; }
 
   /* Remove number input spinners */
   input[type=number]::-webkit-inner-spin-button,
@@ -69,7 +69,7 @@
 }
 
 .progress-shimmer {
-  background: linear-gradient(90deg, #059669 0%, #10b981 40%, #059669 80%, #047857 100%);
+  background: linear-gradient(90deg, #FFC700 0%, #FF5E1A 50%, #FFC700 100%);
   background-size: 200% 100%;
   animation: shimmer 2.5s infinite linear;
 }

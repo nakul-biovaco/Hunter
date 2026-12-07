@@ -10,18 +10,18 @@ const config: CapacitorConfig = {
   plugins: {
     LocalNotifications: {
       smallIcon: 'ic_stat_notification',
-      iconColor: '#10b981',
+      iconColor: '#FFC700',
       sound: 'hunter_alert.wav',
     },
     SplashScreen: {
       launchShowDuration: 2000,
       launchAutoHide: true,
-      backgroundColor: '#f8fafc',
+      backgroundColor: '#121212',
       showSpinner: false,
     },
     StatusBar: {
-      style: 'LIGHT',
-      backgroundColor: '#f8fafc',
+      style: 'DARK',
+      backgroundColor: '#121212',
     },
   },
 };

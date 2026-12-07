@@ -796,7 +796,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#a3e635', '#22c55e', '#ffffff', '#eab308'],
+        colors: ['#FFC700', '#0047AB', '#FF5E1A', '#D91E2A', '#121212'],
       });
     } catch {
       // safe fallback

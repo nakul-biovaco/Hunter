@@ -4,8 +4,8 @@ export const APP_CONFIG = {
   name: 'HUNTER FUND',
   subtitle: 'Hunter 350 Purchase Planner 2027',
   bikeModel: 'Royal Enfield Hunter 350',
-  defaultVariant: 'Mid (Dapper Series)',
-  defaultColour: 'Graphite Grey',
+  defaultVariant: 'Dapper / Rio Edition',
+  defaultColour: 'Mumbai Yellow',
   defaultTargetDate: '2027-01-10', // 10 January 2027
   defaultTargetAmount: 130000,
   defaultOpeningBalance: 0,

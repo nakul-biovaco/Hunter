@@ -1,11 +1,11 @@
 {
   "name": "HUNTER FUND – Hunter 350 Purchase Planner 2027",
   "short_name": "Hunter Fund",
-  "description": "Royal Enfield Hunter 350 Graphite Grey Savings Tracker & Purchase Planner 2027",
+  "description": "Royal Enfield Hunter 350 Mumbai Yellow Savings Tracker & Purchase Planner 2027",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090a0d",
-  "theme_color": "#090a0d",
+  "background_color": "#121212",
+  "theme_color": "#121212",
   "orientation": "portrait",
   "icons": [
     {

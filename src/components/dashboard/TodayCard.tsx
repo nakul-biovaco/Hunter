@@ -125,7 +125,7 @@ export const TodayCard: React.FC = () => {
         </div>
         <button
           onClick={() => setIsQuickAddOpen(true)}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm active:scale-[0.98] transition-all pill-active shadow-sm"
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#FFC700] hover:bg-[#FFD028] text-[#121212] border border-[#121212]/15 font-black text-sm active:scale-[0.98] transition-all pill-active shadow-sm"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
           Add Custom Amount
