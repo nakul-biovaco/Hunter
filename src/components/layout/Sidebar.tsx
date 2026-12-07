@@ -16,6 +16,7 @@ import {
 import { useHunter } from '../../context/HunterContext';
 import { ActivePage } from '../../types';
 import { formatINR, formatPercent } from '../../lib/formatters';
+import { HunterHeroCard } from '../common/HunterHeroCard';
 
 interface NavItem {
   id: ActivePage;
@@ -43,35 +44,41 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside className="hidden lg:flex flex-col w-64 border-r border-slate-200 bg-white p-4 min-h-[calc(100vh-60px)]">
-      {/* Target Progress Mini-Card (Royal Cobalt + Mumbai Gold) */}
-      <div className="bg-[#0047AB] text-white border-t-4 border-[#FFC700] rounded-2xl p-4 mb-4 shadow-card">
-        <div className="flex items-center justify-between text-xs mb-2">
-          <span className="font-semibold text-white/90">Hunter 350 Goal</span>
-          <span className="font-mono text-[#FFC700] font-bold">
-            {formatPercent(metrics.progressPercentage)}
-          </span>
-        </div>
-        <div className="w-full bg-white/20 rounded-full h-2 mb-3 overflow-hidden">
-          <div
-            className="bg-[#FFC700] h-2 rounded-full transition-all duration-300"
-            style={{ width: `${Math.min(100, metrics.progressPercentage)}%` }}
-          />
-        </div>
-        <div className="flex items-center justify-between text-xs">
-          <div>
-            <div className="text-[10px] text-white/70">Saved</div>
-            <div className="font-mono font-black text-[#FFC700] text-xs">
-              {formatINR(metrics.currentBalance)}
+      {/* Target Progress Mini-Card (Hunter 350 Tank Edition) */}
+      <HunterHeroCard
+        className="rounded-2xl mb-4"
+        footer={
+          <div className="px-4 py-2.5 flex items-center justify-between text-xs">
+            <div>
+              <div className="text-[10px] text-white/70">Saved</div>
+              <div className="font-mono font-black text-[#FFC700] text-xs">
+                {formatINR(metrics.currentBalance)}
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-[10px] text-white/70">Goal</div>
+              <div className="font-mono font-bold text-white text-xs">
+                {formatINR(metrics.targetAmount)}
+              </div>
             </div>
           </div>
-          <div className="text-right">
-            <div className="text-[10px] text-white/70">Goal</div>
-            <div className="font-mono font-bold text-white text-xs">
-              {formatINR(metrics.targetAmount)}
-            </div>
+        }
+      >
+        <div className="p-4 pb-3">
+          <div className="flex items-center justify-between text-xs mb-2">
+            <span className="font-semibold text-white/90">Hunter 350 Goal</span>
+            <span className="font-mono text-[#FFC700] font-bold">
+              {formatPercent(metrics.progressPercentage)}
+            </span>
+          </div>
+          <div className="w-full bg-white/20 rounded-full h-2 overflow-hidden">
+            <div
+              className="bg-[#FFC700] h-2 rounded-full transition-all duration-300"
+              style={{ width: `${Math.min(100, metrics.progressPercentage)}%` }}
+            />
           </div>
         </div>
-      </div>
+      </HunterHeroCard>
 
       {/* Navigation Links */}
       <nav className="flex-1 space-y-1">

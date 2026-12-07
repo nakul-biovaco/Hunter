@@ -22,13 +22,13 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 }
 
-// 5 SAVESCORE tiers across 0..180 degrees (4-Color Mumbai Yellow Core Palette)
+// 5 SAVESCORE tiers across 0..180 degrees (Hunter 350 Tank Edition Palette)
 const BANDS = [
-  { startScore: 300, endScore: 560, color: '#D91E2A' }, // Needs Focus (Red)
-  { startScore: 560, endScore: 670, color: '#FF5E1A' }, // Fair (Orange)
-  { startScore: 670, endScore: 750, color: '#FFC700' }, // Good (Mumbai Yellow)
-  { startScore: 750, endScore: 820, color: '#3B7DF2' }, // Excellent (Bright Cobalt)
-  { startScore: 820, endScore: 900, color: '#0047AB' }, // Prime Elite (Deep Cobalt)
+  { startScore: 300, endScore: 560, color: '#D93829' }, // Needs Focus (Tank Vermilion)
+  { startScore: 560, endScore: 670, color: '#E85D1A' }, // Fair (Indicator Orange)
+  { startScore: 670, endScore: 750, color: '#FFC700' }, // Good (Tank Yellow)
+  { startScore: 750, endScore: 820, color: '#4674B8' }, // Excellent (Medium Tank Blue)
+  { startScore: 820, endScore: 900, color: '#133B6B' }, // Prime Elite (Deep Tank Navy)
 ];
 
 export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({
@@ -91,11 +91,11 @@ export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({
               y1={cy}
               x2={needleTip.x}
               y2={needleTip.y}
-              stroke="#0047AB"
+              stroke="#133B6B"
               strokeWidth="3.2"
               strokeLinecap="round"
             />
-            <circle cx={cx} cy={cy} r="6.5" fill="#0047AB" />
+            <circle cx={cx} cy={cy} r="6.5" fill="#133B6B" />
             <circle cx={cx} cy={cy} r="2.8" fill="#FFC700" />
           </>
         )}
@@ -113,19 +113,19 @@ export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({
         {/* Scale labels (large gauge only) */}
         {size === 'lg' && (
           <>
-            <text x="20" y="128" fontSize="10" fontWeight="700" fill="#D91E2A" textAnchor="middle">
+            <text x="20" y="128" fontSize="10" fontWeight="700" fill="#D93829" textAnchor="middle">
               300
             </text>
-            <text x="58" y="45" fontSize="9.5" fontWeight="600" fill="#FF5E1A" textAnchor="middle">
+            <text x="58" y="45" fontSize="9.5" fontWeight="600" fill="#E85D1A" textAnchor="middle">
               560
             </text>
             <text x="120" y="16" fontSize="9.5" fontWeight="600" fill="#B45309" textAnchor="middle">
               670
             </text>
-            <text x="186" y="45" fontSize="9.5" fontWeight="600" fill="#0047AB" textAnchor="middle">
+            <text x="186" y="45" fontSize="9.5" fontWeight="600" fill="#133B6B" textAnchor="middle">
               750
             </text>
-            <text x="220" y="128" fontSize="10" fontWeight="700" fill="#0047AB" textAnchor="middle">
+            <text x="220" y="128" fontSize="10" fontWeight="700" fill="#133B6B" textAnchor="middle">
               900
             </text>
           </>
@@ -138,7 +138,7 @@ export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({
             y={cy - 10}
             fontSize="36"
             fontWeight="900"
-            fill="#0047AB"
+            fill="#133B6B"
             textAnchor="middle"
             className="font-mono"
           >

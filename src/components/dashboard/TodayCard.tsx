@@ -117,7 +117,7 @@ export const TodayCard: React.FC = () => {
             <button
               key={val}
               onClick={() => handleQuickAdd(val)}
-              className="py-2.5 rounded-xl bg-[#F9F8F4] border border-slate-200 text-xs font-bold font-mono text-[#0F2557] hover:border-[#0047AB] hover:text-[#0047AB] hover:bg-[#EEF4FF] active:scale-95 transition-all pill-active"
+              className="py-2.5 rounded-xl bg-[#F6F7FA] border border-[#DCE3ED] text-xs font-bold font-mono text-[#102A4C] hover:border-[#133B6B] hover:text-[#133B6B] hover:bg-[#EDF2F9] active:scale-95 transition-all pill-active"
             >
               +{val >= 1000 ? `₹${val/1000}K` : `₹${val}`}
             </button>
@@ -125,7 +125,7 @@ export const TodayCard: React.FC = () => {
         </div>
         <button
           onClick={() => setIsQuickAddOpen(true)}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#0047AB] hover:bg-[#003888] text-white font-bold text-sm active:scale-[0.98] transition-all pill-active shadow-sm"
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#133B6B] hover:bg-[#0E2D54] text-white font-bold text-sm active:scale-[0.98] transition-all pill-active shadow-sm"
         >
           <Plus className="w-4 h-4 stroke-[3] text-[#FFC700]" />
           Add Custom Amount

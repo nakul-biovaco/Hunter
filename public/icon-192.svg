@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
-  <rect width="192" height="192" rx="48" fill="#090a0d"/>
-  <rect x="6" y="6" width="180" height="180" rx="42" stroke="#222836" stroke-width="3"/>
-  <circle cx="96" cy="96" r="68" fill="#12151d" stroke="#a3e635" stroke-width="2.5" stroke-dasharray="4 4"/>
-  <circle cx="60" cy="116" r="20" stroke="#a3e635" stroke-width="5" fill="#090a0d"/>
-  <circle cx="132" cy="116" r="20" stroke="#a3e635" stroke-width="5" fill="#090a0d"/>
-  <circle cx="60" cy="116" r="8" fill="#a3e635"/>
-  <circle cx="132" cy="116" r="8" fill="#a3e635"/>
-  <path d="M60 116 L82 82 L112 82 L132 116" stroke="#f1f5f9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M82 82 L90 64 L106 64" stroke="#a3e635" stroke-width="5" stroke-linecap="round"/>
-  <text x="96" y="46" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="14" fill="#a3e635" letter-spacing="1">HUNTER 350</text>
-  <text x="96" y="160" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="11" fill="#f1f5f9" letter-spacing="1">₹1.30L FUND</text>
+  <rect width="192" height="192" rx="44" fill="#133B6B"/>
+  <path d="M0 44C0 19.7 19.7 0 44 0H148C172.3 0 192 19.7 192 44V82H0V44Z" fill="#FFC700"/>
+  <polygon points="102,82 114,56 124,56 112,82" fill="#FFFFFF"/>
+  <polygon points="122,82 134,56 144,56 132,82" fill="#FFFFFF"/>
+  <polygon points="142,82 154,56 164,56 152,82" fill="#FFFFFF"/>
+  <polygon points="162,82 174,56 184,56 172,82" fill="#FFFFFF"/>
+  <rect y="82" width="192" height="10" fill="#D93829"/>
+  <circle cx="96" cy="96" r="46" fill="#0E2D54" stroke="#FFC700" stroke-width="5"/>
+  <circle cx="96" cy="96" r="39" stroke="#E85D1A" stroke-width="2" fill="none"/>
+  <text x="96" y="92" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="22" fill="#FFC700" letter-spacing="1">HUNTER</text>
+  <text x="96" y="114" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="14" fill="#FFFFFF" letter-spacing="2">350 · FUND</text>
 </svg>
-

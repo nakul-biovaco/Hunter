@@ -16,6 +16,7 @@ import { Download, LineChart } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { formatINR, formatDate } from '../../lib/formatters';
 import { PageHeader } from '../common/PageHeader';
+import { HunterHeroCard } from '../common/HunterHeroCard';
 
 type TimeFilter = '7d' | '30d' | 'current_month' | 'prev_month' | 'all';
 
@@ -141,15 +142,32 @@ export const AnalyticsView: React.FC = () => {
           <button
             onClick={exportReportCSV}
             title="Export CSV"
-            className="w-9 h-9 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#0047AB] hover:border-[#0047AB]/40 active:scale-95 transition-all tap-highlight shadow-sm"
+            className="w-9 h-9 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#133B6B] hover:border-[#133B6B]/40 active:scale-95 transition-all tap-highlight shadow-sm"
           >
             <Download className="w-4 h-4" />
           </button>
         }
       />
 
-      {/* Unified Royal Performance Hero Card */}
-      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+      {/* Unified Hunter 350 Tank Performance Hero Card */}
+      <HunterHeroCard
+        footer={
+          <div className="grid grid-cols-3 divide-x divide-white/15">
+            <div className="px-3 py-3 text-center">
+              <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Daily Avg</p>
+              <p className="text-xs font-bold font-mono text-white">{formatINR(stats.avgDaily)}</p>
+            </div>
+            <div className="px-3 py-3 text-center">
+              <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Best Day</p>
+              <p className="text-xs font-bold font-mono text-[#FFC700]">{stats.bestDay}</p>
+            </div>
+            <div className="px-3 py-3 text-center">
+              <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Zero (30D)</p>
+              <p className="text-xs font-bold font-mono text-white">{stats.missedSavingDays}d</p>
+            </div>
+          </div>
+        }
+      >
         <div className="px-5 py-4 flex items-center justify-between">
           <div>
             <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Net Accumulated</p>
@@ -161,22 +179,7 @@ export const AnalyticsView: React.FC = () => {
             {metrics.isPaceAhead ? 'Ahead of Pace' : 'Active Pace'}
           </span>
         </div>
-
-        <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
-          <div className="px-3 py-3 text-center">
-            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Daily Avg</p>
-            <p className="text-xs font-bold font-mono text-white">{formatINR(stats.avgDaily)}</p>
-          </div>
-          <div className="px-3 py-3 text-center">
-            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Best Day</p>
-            <p className="text-xs font-bold font-mono text-[#FFC700]">{stats.bestDay}</p>
-          </div>
-          <div className="px-3 py-3 text-center">
-            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Zero (30D)</p>
-            <p className="text-xs font-bold font-mono text-white">{stats.missedSavingDays}d</p>
-          </div>
-        </div>
-      </div>
+      </HunterHeroCard>
 
       {/* Time filter pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
@@ -194,8 +197,8 @@ export const AnalyticsView: React.FC = () => {
             onClick={() => setFilter(item.id)}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
               filter === item.id
-                ? 'bg-[#0047AB] text-white shadow-sm'
-                : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0047AB]/40'
+                ? 'bg-[#133B6B] text-white shadow-sm'
+                : 'bg-white border border-slate-200 text-slate-600 hover:border-[#133B6B]/40'
             }`}
           >
             {item.label}
@@ -212,16 +215,16 @@ export const AnalyticsView: React.FC = () => {
         <div className="h-56 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={cumulativeData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E4E7EE" />
-              <XAxis dataKey="date" stroke="#5C677D" fontSize={10} />
-              <YAxis stroke="#5C677D" fontSize={10} tickFormatter={(v) => `₹${v / 1000}k`} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#DCE3ED" />
+              <XAxis dataKey="date" stroke="#4D617C" fontSize={10} />
+              <YAxis stroke="#4D617C" fontSize={10} tickFormatter={(v) => `₹${v / 1000}k`} />
               <Tooltip
                 contentStyle={{
                   backgroundColor: '#ffffff',
-                  borderColor: '#E4E7EE',
+                  borderColor: '#DCE3ED',
                   borderRadius: '16px',
-                  color: '#0F2557',
-                  boxShadow: '0 4px 20px rgba(15,37,87,0.08)',
+                  color: '#102A4C',
+                  boxShadow: '0 4px 20px rgba(16,42,76,0.08)',
                   fontSize: '12px',
                 }}
                 formatter={(val: any) => [formatINR(val), 'Balance']}
@@ -229,15 +232,15 @@ export const AnalyticsView: React.FC = () => {
               <Area
                 type="monotone"
                 dataKey="balance"
-                stroke="#0047AB"
+                stroke="#133B6B"
                 strokeWidth={2.5}
-                fill="#0047AB"
+                fill="#133B6B"
                 fillOpacity={0.12}
               />
               <Line
                 type="monotone"
                 dataKey="target"
-                stroke="#FF5E1A"
+                stroke="#E85D1A"
                 strokeDasharray="4 4"
                 strokeWidth={1.8}
                 dot={false}
@@ -256,23 +259,23 @@ export const AnalyticsView: React.FC = () => {
         <div className="h-52 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={monthlyData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-              <XAxis dataKey="month" stroke="#94a3b8" fontSize={10} />
-              <YAxis stroke="#94a3b8" fontSize={10} tickFormatter={(v) => `₹${v / 1000}k`} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#EDF1F7" />
+              <XAxis dataKey="month" stroke="#7B8CA3" fontSize={10} />
+              <YAxis stroke="#7B8CA3" fontSize={10} tickFormatter={(v) => `₹${v / 1000}k`} />
               <Tooltip
                 contentStyle={{
                   backgroundColor: '#ffffff',
-                  borderColor: '#e2e8f0',
+                  borderColor: '#DCE3ED',
                   borderRadius: '16px',
-                  color: '#0f172a',
-                  boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+                  color: '#102A4C',
+                  boxShadow: '0 4px 20px rgba(16,42,76,0.08)',
                   fontSize: '12px',
                 }}
                 formatter={(val: any) => formatINR(val)}
               />
-              <Legend wrapperStyle={{ fontSize: '11px', color: '#64748b' }} />
-              <Bar dataKey="deposits" fill="#0047AB" name="Deposits" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="withdrawals" fill="#D91E2A" name="Expenses" radius={[6, 6, 0, 0]} />
+              <Legend wrapperStyle={{ fontSize: '11px', color: '#4D617C' }} />
+              <Bar dataKey="deposits" fill="#133B6B" name="Deposits" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="withdrawals" fill="#D93829" name="Expenses" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

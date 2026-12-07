@@ -75,7 +75,7 @@ export const MilestonesCard: React.FC = () => {
                 {isNext && (
                   <div className="mt-1.5 w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
                     <div
-                      className="bg-[#0047AB] h-1.5 rounded-full transition-all duration-300"
+                      className="bg-[#133B6B] h-1.5 rounded-full transition-all duration-300"
                       style={{ width: `${m.progressPercent}%` }}
                     />
                   </div>

@@ -8,8 +8,8 @@
   }
 
   html, body {
-    background-color: #F9F8F4;
-    color: #0F2557;
+    background-color: #F6F7FA;
+    color: #102A4C;
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
@@ -20,8 +20,8 @@
   /* Slim scrollbar */
   ::-webkit-scrollbar { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #CBD2DF; border-radius: 9999px; }
-  ::-webkit-scrollbar-thumb:hover { background: #0047AB; }
+  ::-webkit-scrollbar-thumb { background: #C4CEDD; border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #133B6B; }
 
   /* Remove number input spinners */
   input[type=number]::-webkit-inner-spin-button,

@@ -76,7 +76,7 @@ export const DEFAULT_MILESTONES: Milestone[] = [
   {
     amount: 130000,
     label: '₹1,30,000 Target Conquered',
-    description: 'Mission accomplished! Ready to roll out the Graphite Grey.',
+    description: 'Mission accomplished! Ready to roll out the Mumbai Yellow.',
     iconName: 'Trophy',
   },
 ];
@@ -87,7 +87,7 @@ export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'id' | 'created_at'>[] = [
     category: 'Dealership & Finance',
     status: 'completed',
     due_date: '2026-11-15',
-    notes: 'Shortlist top Royal Enfield authorized dealers with best stock of Graphite Grey.',
+    notes: 'Shortlist top Royal Enfield authorized dealers with best stock of Mumbai Yellow.',
     order_index: 1,
   },
   {
@@ -103,7 +103,7 @@ export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'id' | 'created_at'>[] = [
     category: 'Dealership & Finance',
     status: 'pending',
     due_date: '2026-12-01',
-    notes: 'Verify CIBIL score and check pre-approved 2-wheeler loans.',
+    notes: 'Verify credit profile and check pre-approved 2-wheeler loans.',
     order_index: 3,
   },
   {
@@ -123,7 +123,7 @@ export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'id' | 'created_at'>[] = [
     order_index: 5,
   },
   {
-    task_name: 'Booking of Hunter 350 Graphite Grey',
+    task_name: 'Booking of Hunter 350 Mumbai Yellow',
     category: 'Booking & Documentation',
     status: 'pending',
     due_date: '2026-12-15',
@@ -159,7 +159,7 @@ export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'id' | 'created_at'>[] = [
     category: 'PDI & Inspection',
     status: 'pending',
     due_date: '2027-01-06',
-    notes: 'Verify odometer reads < 10 km, no scratches on Graphite Grey tank, check fluid levels.',
+    notes: 'Verify odometer reads < 10 km, no scratches on Mumbai Yellow tank, check fluid levels.',
     order_index: 10,
   },
   {
@@ -199,7 +199,7 @@ export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'id' | 'created_at'>[] = [
     category: 'Delivery & Handover',
     status: 'pending',
     due_date: '2027-01-10',
-    notes: 'First ride on the Royal Enfield Hunter 350 Graphite Grey! Target completed.',
+    notes: 'First ride on the Royal Enfield Hunter 350 Mumbai Yellow! Target completed.',
     order_index: 15,
   },
 ];
@@ -275,7 +275,7 @@ export const DEFAULT_DEALER_QUOTES: DealerQuote[] = [
     other_charges: 1800,
     on_road_price: 210756,
     booking_amount: 5000,
-    notes: 'Offering free helmet and 1st year teflon coat voucher. Stock available in Graphite Grey.',
+    notes: 'Offering free helmet and 1st year teflon coat voucher. Stock available in Mumbai Yellow.',
     is_preferred: true,
     created_at: '2026-10-31T00:00:00Z',
   },

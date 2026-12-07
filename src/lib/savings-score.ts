@@ -206,37 +206,37 @@ export function calculateSavingsScore(
   const totalBonus = abilityPoints + consistencyPoints + progressPoints + disciplinePoints + liquidityPoints;
   const score = Math.round(clamp(300 + totalBonus, 300, 900));
 
-  // Grade & Theme (Royal Balanced 4-Color Palette: Gold, Cobalt, Orange, Crimson)
+  // Grade & Theme (Hunter 350 Tank 4-Color Palette: Gold, Tank Navy, Orange, Vermilion Red)
   let grade: SavingsScoreResult['grade'] = 'Needs Focus';
   let tagline = 'Boost consistency & daily savings to accelerate';
-  let colorClass = 'text-[#D91E2A]';
-  let badgeClass = 'bg-rose-50 text-[#D91E2A] border-rose-200';
-  let accentHex = '#D91E2A';
+  let colorClass = 'text-[#D93829]';
+  let badgeClass = 'bg-[#FFF1EF] text-[#D93829] border-[#D93829]/25';
+  let accentHex = '#D93829';
 
   if (score >= 820) {
     grade = 'Prime Elite';
     tagline = 'Royal savings discipline — delivery ready pace!';
-    colorClass = 'text-[#0047AB]';
-    badgeClass = 'bg-[#FFC700] text-[#0047AB] border-[#FFC700]';
-    accentHex = '#0047AB';
+    colorClass = 'text-[#133B6B]';
+    badgeClass = 'bg-[#FFC700] text-[#133B6B] border-[#FFC700]';
+    accentHex = '#133B6B';
   } else if (score >= 750) {
     grade = 'Excellent';
     tagline = 'Strong SAVESCORE ability & clean cash liquidity';
-    colorClass = 'text-[#0047AB]';
-    badgeClass = 'bg-emerald-50 text-[#0047AB] border-emerald-200';
-    accentHex = '#0047AB';
+    colorClass = 'text-[#133B6B]';
+    badgeClass = 'bg-[#EDF2F9] text-[#133B6B] border-[#133B6B]/20';
+    accentHex = '#133B6B';
   } else if (score >= 670) {
     grade = 'Good';
     tagline = 'Steady progress — keep daily deposits consistent';
-    colorClass = 'text-[#003888]';
-    badgeClass = 'bg-[#FFF7D6] text-[#0047AB] border-[#FFC700]';
+    colorClass = 'text-[#0E2D54]';
+    badgeClass = 'bg-[#FFF7D6] text-[#133B6B] border-[#FFC700]';
     accentHex = '#FFC700';
   } else if (score >= 560) {
     grade = 'Fair';
     tagline = 'Pace slightly below target — tighten streaks & recoveries';
-    colorClass = 'text-[#FF5E1A]';
-    badgeClass = 'bg-amber-50 text-[#FF5E1A] border-amber-200';
-    accentHex = '#FF5E1A';
+    colorClass = 'text-[#E85D1A]';
+    badgeClass = 'bg-[#FFF4EC] text-[#E85D1A] border-[#E85D1A]/25';
+    accentHex = '#E85D1A';
   }
 
   const pillars: SavingsScorePillar[] = [

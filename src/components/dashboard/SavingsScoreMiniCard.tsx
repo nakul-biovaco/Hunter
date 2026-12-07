@@ -11,7 +11,7 @@ export const SavingsScoreMiniCard: React.FC = () => {
     <button
       type="button"
       onClick={() => setActivePage('savings-score')}
-      className="w-full text-left bg-white border border-slate-200 rounded-3xl p-4 shadow-card hover:border-[#0047AB]/40 active:scale-[0.99] transition-all tap-highlight"
+      className="w-full text-left bg-white border border-slate-200 rounded-3xl p-4 shadow-card hover:border-[#133B6B]/40 active:scale-[0.99] transition-all tap-highlight"
     >
       <div className="flex items-center gap-4">
         <div className="shrink-0">

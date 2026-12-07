@@ -4,8 +4,8 @@
   "description": "Royal Enfield Hunter 350 Mumbai Yellow Savings Tracker & Purchase Planner 2027",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0047AB",
-  "theme_color": "#0047AB",
+  "background_color": "#133B6B",
+  "theme_color": "#133B6B",
   "orientation": "portrait",
   "icons": [
     {

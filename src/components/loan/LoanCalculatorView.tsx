@@ -3,6 +3,7 @@ import { RotateCcw, Calculator } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { formatINR } from '../../lib/formatters';
 import { PageHeader } from '../common/PageHeader';
+import { HunterHeroCard } from '../common/HunterHeroCard';
 
 const PRESET_TENURES = [12, 24, 36, 48];
 
@@ -60,15 +61,32 @@ export const LoanCalculatorView: React.FC = () => {
           <button
             onClick={handleResetExample}
             title="Reset"
-            className="w-9 h-9 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#0047AB] hover:border-[#0047AB]/40 active:scale-95 transition-all tap-highlight shadow-sm"
+            className="w-9 h-9 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#133B6B] hover:border-[#133B6B]/40 active:scale-95 transition-all tap-highlight shadow-sm"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
         }
       />
 
-      {/* Unified Royal EMI Hero Card */}
-      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+      {/* Unified Hunter 350 Tank EMI Hero Card */}
+      <HunterHeroCard
+        footer={
+          <div className="grid grid-cols-3 divide-x divide-white/15">
+            <div className="px-3 py-3 text-center">
+              <p className="text-[10px] text-white/70 uppercase">Interest</p>
+              <p className="text-xs font-bold font-mono text-[#FFC700] mt-0.5">{formatINR(totalInterest)}</p>
+            </div>
+            <div className="px-3 py-3 text-center">
+              <p className="text-[10px] text-white/70 uppercase">Total Loan</p>
+              <p className="text-xs font-bold font-mono text-white mt-0.5">{formatINR(totalRepayment)}</p>
+            </div>
+            <div className="px-3 py-3 text-center">
+              <p className="text-[10px] text-white/70 uppercase">Total Cost</p>
+              <p className="text-xs font-bold font-mono text-white mt-0.5">{formatINR(totalCostOfPurchase)}</p>
+            </div>
+          </div>
+        }
+      >
         <div className="px-5 pt-5 pb-4">
           <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Monthly EMI</p>
           <div className="flex items-baseline gap-1.5 mt-0.5">
@@ -81,22 +99,7 @@ export const LoanCalculatorView: React.FC = () => {
             For {tenure} months at {rate}% annual interest
           </p>
         </div>
-
-        <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
-          <div className="px-3 py-3 text-center">
-            <p className="text-[10px] text-white/70 uppercase">Interest</p>
-            <p className="text-xs font-bold font-mono text-[#FFC700] mt-0.5">{formatINR(totalInterest)}</p>
-          </div>
-          <div className="px-3 py-3 text-center">
-            <p className="text-[10px] text-white/70 uppercase">Total Loan</p>
-            <p className="text-xs font-bold font-mono text-white mt-0.5">{formatINR(totalRepayment)}</p>
-          </div>
-          <div className="px-3 py-3 text-center">
-            <p className="text-[10px] text-white/70 uppercase">Total Cost</p>
-            <p className="text-xs font-bold font-mono text-white mt-0.5">{formatINR(totalCostOfPurchase)}</p>
-          </div>
-        </div>
-      </div>
+      </HunterHeroCard>
 
       {/* Loan Inputs Card */}
       <div className="bg-white border border-slate-200/80 rounded-3xl p-5 space-y-4 shadow-card">

@@ -33,6 +33,7 @@ import { maskPersonName, maskCurrency } from '../../lib/security';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { PageHeader } from '../common/PageHeader';
+import { HunterHeroCard } from '../common/HunterHeroCard';
 
 export const CashBookView: React.FC = () => {
   const {
@@ -355,8 +356,8 @@ export const CashBookView: React.FC = () => {
             onClick={togglePrivacyMask}
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
               isPrivacyMasked
-                ? 'bg-[#0047AB] text-white border-[#0047AB]'
-                : 'bg-[#F9F8F4] text-[#0F2557] border-slate-200 hover:border-[#0047AB]/40'
+                ? 'bg-[#133B6B] text-white border-[#133B6B]'
+                : 'bg-[#F6F7FA] text-[#102A4C] border-slate-200 hover:border-[#133B6B]/40'
             }`}
           >
             {isPrivacyMasked ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -395,9 +396,62 @@ export const CashBookView: React.FC = () => {
         </div>
       )}
 
-      {/* Split Summary: Royal Cobalt Header + Balanced Cash in Hand & Balance in Book */}
-      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-card">
-        <div className="bg-[#0047AB] px-5 py-4 flex items-center justify-between border-t-4 border-[#FFC700]">
+      {/* Split Summary: Hunter 350 Tank Header + Balanced Cash in Hand & Balance in Book */}
+      <HunterHeroCard
+        className="border border-slate-200"
+        footer={
+          <div className="bg-white p-4 space-y-3 text-[#102A4C]">
+            {/* Clean flat Liquid vs Book bar */}
+            <div className="w-full h-2.5 bg-[#FFF4EC] rounded-full overflow-hidden flex border border-slate-200">
+              <div
+                className="h-full bg-[#133B6B] transition-all duration-500"
+                style={{ width: `${metrics.liquidPercentage}%` }}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="p-3.5 rounded-2xl bg-[#EDF2F9] border border-[#133B6B]/20">
+                <div className="flex items-center gap-1.5 text-[#133B6B] mb-1">
+                  <Wallet className="w-4 h-4" />
+                  <span className="text-[11px] font-bold uppercase">Cash in Hand</span>
+                </div>
+                <p className={`text-lg font-black font-mono ${metrics.cashInHand < 0 ? 'text-[#D93829]' : 'text-[#133B6B]'}`}>
+                  {fmtAmt(metrics.cashInHand)}
+                </p>
+                <p className="text-[10px] text-slate-500 mt-0.5">Ready cash/bank for Hunter</p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-[#FFF4EC] border border-[#E85D1A]/25">
+                <div className="flex items-center gap-1.5 text-[#E85D1A] mb-1">
+                  <BookOpen className="w-4 h-4" />
+                  <span className="text-[11px] font-bold uppercase">Balance in Book</span>
+                </div>
+                <p className="text-lg font-black font-mono text-[#BE4810]">{fmtAmt(metrics.balanceInBook)}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">
+                  {counts.active} {counts.active === 1 ? 'person' : 'people'} to collect
+                </p>
+              </div>
+            </div>
+
+            {metrics.overdueBookAmount > 0 && (
+              <div className="p-3 rounded-2xl bg-[#FFF1EF] border border-[#D93829]/25 text-[#D93829] flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2 font-semibold">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{counts.overdue} overdue · {fmtAmt(metrics.overdueBookAmount)} past due date</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFilterTab('overdue')}
+                  className="font-bold underline shrink-0"
+                >
+                  View
+                </button>
+              </div>
+            )}
+          </div>
+        }
+      >
+        <div className="px-5 py-4 flex items-center justify-between">
           <div>
             <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Total Net Fund (Book Value)</p>
             <p className="text-2xl font-black font-mono text-[#FFC700] mt-0.5">{fmtAmt(metrics.currentBalance)}</p>
@@ -406,57 +460,7 @@ export const CashBookView: React.FC = () => {
             {metrics.liquidPercentage}% Liquid
           </span>
         </div>
-
-        <div className="p-4 space-y-3">
-          {/* Clean flat Liquid vs Book bar */}
-          <div className="w-full h-2.5 bg-[#FFF3EB] rounded-full overflow-hidden flex border border-slate-200">
-            <div
-              className="h-full bg-[#0047AB] transition-all duration-500"
-              style={{ width: `${metrics.liquidPercentage}%` }}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="p-3.5 rounded-2xl bg-[#EEF4FF] border border-[#0047AB]/20">
-              <div className="flex items-center gap-1.5 text-[#0047AB] mb-1">
-                <Wallet className="w-4 h-4" />
-                <span className="text-[11px] font-bold uppercase">Cash in Hand</span>
-              </div>
-              <p className={`text-lg font-black font-mono ${metrics.cashInHand < 0 ? 'text-[#D91E2A]' : 'text-[#0047AB]'}`}>
-                {fmtAmt(metrics.cashInHand)}
-              </p>
-              <p className="text-[10px] text-slate-500 mt-0.5">Ready cash/bank for Hunter</p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-[#FFF3EB] border border-[#FF5E1A]/25">
-              <div className="flex items-center gap-1.5 text-[#FF5E1A] mb-1">
-                <BookOpen className="w-4 h-4" />
-                <span className="text-[11px] font-bold uppercase">Balance in Book</span>
-              </div>
-              <p className="text-lg font-black font-mono text-[#CC4308]">{fmtAmt(metrics.balanceInBook)}</p>
-              <p className="text-[10px] text-slate-500 mt-0.5">
-                {counts.active} {counts.active === 1 ? 'person' : 'people'} to collect
-              </p>
-            </div>
-          </div>
-
-          {metrics.overdueBookAmount > 0 && (
-            <div className="p-3 rounded-2xl bg-[#FFF0F1] border border-[#D91E2A]/25 text-[#D91E2A] flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2 font-semibold">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>{counts.overdue} overdue · {fmtAmt(metrics.overdueBookAmount)} past due date</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setFilterTab('overdue')}
-                className="font-bold underline shrink-0"
-              >
-                View
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+      </HunterHeroCard>
 
       {/* Filter & Search */}
       <div className="space-y-2.5">

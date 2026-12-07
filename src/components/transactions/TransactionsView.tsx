@@ -15,6 +15,7 @@ import { Transaction, TransactionType } from '../../types';
 import { formatINR, formatDate } from '../../lib/formatters';
 import { Button } from '../common/Button';
 import { PageHeader } from '../common/PageHeader';
+import { HunterHeroCard } from '../common/HunterHeroCard';
 import { TransactionFormModal } from './TransactionFormModal';
 import { DeleteConfirmModal } from './DeleteConfirmModal';
 
@@ -86,7 +87,7 @@ export const TransactionsView: React.FC = () => {
             <button
               onClick={exportTransactionsCSV}
               title="Export CSV"
-              className="w-9 h-9 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#0047AB] hover:border-[#0047AB]/40 active:scale-95 transition-all tap-highlight shadow-sm"
+              className="w-9 h-9 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#133B6B] hover:border-[#133B6B]/40 active:scale-95 transition-all tap-highlight shadow-sm"
             >
               <Download className="w-4 h-4" />
             </button>
@@ -105,8 +106,25 @@ export const TransactionsView: React.FC = () => {
         }
       />
 
-      {/* Unified Royal Summary Hero Card */}
-      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+      {/* Unified Hunter 350 Tank Summary Hero Card */}
+      <HunterHeroCard
+        footer={
+          <div className="grid grid-cols-3 divide-x divide-white/15">
+            <div className="px-3 py-3 text-center">
+              <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Deposits (+)</p>
+              <p className="text-xs font-bold font-mono text-white">{formatINR(metrics.totalDeposits)}</p>
+            </div>
+            <div className="px-3 py-3 text-center">
+              <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Expenses (-)</p>
+              <p className="text-xs font-bold font-mono text-[#FFC700]">{formatINR(metrics.totalWithdrawals)}</p>
+            </div>
+            <div className="px-3 py-3 text-center">
+              <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Cash in Hand</p>
+              <p className="text-xs font-bold font-mono text-white">{formatINR(metrics.cashInHand)}</p>
+            </div>
+          </div>
+        }
+      >
         <div className="px-5 py-4 flex items-center justify-between">
           <div>
             <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Net Ledger Balance</p>
@@ -118,22 +136,7 @@ export const TransactionsView: React.FC = () => {
             {transactions.length} Entries
           </span>
         </div>
-
-        <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
-          <div className="px-3 py-3 text-center">
-            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Deposits (+)</p>
-            <p className="text-xs font-bold font-mono text-white">{formatINR(metrics.totalDeposits)}</p>
-          </div>
-          <div className="px-3 py-3 text-center">
-            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Expenses (-)</p>
-            <p className="text-xs font-bold font-mono text-[#FFC700]">{formatINR(metrics.totalWithdrawals)}</p>
-          </div>
-          <div className="px-3 py-3 text-center">
-            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Cash in Hand</p>
-            <p className="text-xs font-bold font-mono text-white">{formatINR(metrics.cashInHand)}</p>
-          </div>
-        </div>
-      </div>
+      </HunterHeroCard>
 
       {/* Filter Chips & Search Bar */}
       <div className="space-y-2.5">
@@ -144,7 +147,7 @@ export const TransactionsView: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search notes, category, amount..."
-            className="w-full bg-white border border-slate-200 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0047AB] transition-all shadow-sm"
+            className="w-full bg-white border border-slate-200 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#133B6B] transition-all shadow-sm"
           />
         </div>
 
@@ -153,8 +156,8 @@ export const TransactionsView: React.FC = () => {
             onClick={() => setFilterType('all')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
               filterType === 'all'
-                ? 'bg-[#0047AB] text-white shadow-sm'
-                : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0047AB]/40'
+                ? 'bg-[#133B6B] text-white shadow-sm'
+                : 'bg-white border border-slate-200 text-slate-600 hover:border-[#133B6B]/40'
             }`}
           >
             All ({transactions.length})
@@ -163,8 +166,8 @@ export const TransactionsView: React.FC = () => {
             onClick={() => setFilterType('deposit')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
               filterType === 'deposit'
-                ? 'bg-[#0047AB] text-white shadow-sm'
-                : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0047AB]/40'
+                ? 'bg-[#133B6B] text-white shadow-sm'
+                : 'bg-white border border-slate-200 text-slate-600 hover:border-[#133B6B]/40'
             }`}
           >
             Deposits (+)
@@ -173,8 +176,8 @@ export const TransactionsView: React.FC = () => {
             onClick={() => setFilterType('withdrawal')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
               filterType === 'withdrawal'
-                ? 'bg-[#D91E2A] text-white shadow-sm'
-                : 'bg-white border border-slate-200 text-slate-600 hover:border-[#D91E2A]/40'
+                ? 'bg-[#D93829] text-white shadow-sm'
+                : 'bg-white border border-slate-200 text-slate-600 hover:border-[#D93829]/40'
             }`}
           >
             Expenses (-)
@@ -182,7 +185,7 @@ export const TransactionsView: React.FC = () => {
 
           <button
             onClick={() => setSortOrder(sortOrder === 'newest' ? 'oldest' : 'newest')}
-            className="ml-auto flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:text-[#0047AB] shrink-0 tap-highlight shadow-sm"
+            className="ml-auto flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:text-[#133B6B] shrink-0 tap-highlight shadow-sm"
           >
             <ArrowUpDown className="w-3 h-3" />
             <span>{sortOrder === 'newest' ? 'New' : 'Old'}</span>
@@ -207,8 +210,8 @@ export const TransactionsView: React.FC = () => {
                 <div
                   className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
                     isDeposit
-                      ? 'bg-[#EEF4FF] text-[#0047AB] border border-[#0047AB]/15'
-                      : 'bg-[#FFF0F1] text-[#D91E2A] border border-[#D91E2A]/15'
+                      ? 'bg-[#EDF2F9] text-[#133B6B] border border-[#133B6B]/15'
+                      : 'bg-[#FFF1EF] text-[#D93829] border border-[#D93829]/15'
                   }`}
                 >
                   {isDeposit ? (
@@ -219,7 +222,7 @@ export const TransactionsView: React.FC = () => {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <span className="text-sm font-bold text-[#0F2557] truncate block">
+                  <span className="text-sm font-bold text-[#102A4C] truncate block">
                     {tx.category}
                   </span>
                   <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
@@ -236,7 +239,7 @@ export const TransactionsView: React.FC = () => {
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <span
                     className={`font-mono font-black text-sm ${
-                      isDeposit ? 'text-[#0047AB]' : 'text-[#D91E2A]'
+                      isDeposit ? 'text-[#133B6B]' : 'text-[#D93829]'
                     }`}
                   >
                     {isDeposit ? '+' : '-'}
@@ -245,14 +248,14 @@ export const TransactionsView: React.FC = () => {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => handleEdit(tx)}
-                      className="p-1 text-slate-400 hover:text-[#0047AB] rounded tap-highlight"
+                      className="p-1 text-slate-400 hover:text-[#133B6B] rounded tap-highlight"
                       title="Edit"
                     >
                       <Edit2 className="w-3 h-3" />
                     </button>
                     <button
                       onClick={() => setDeletingTransaction(tx)}
-                      className="p-1 text-slate-400 hover:text-[#D91E2A] rounded tap-highlight"
+                      className="p-1 text-slate-400 hover:text-[#D93829] rounded tap-highlight"
                       title="Delete"
                     >
                       <Trash2 className="w-3 h-3" />

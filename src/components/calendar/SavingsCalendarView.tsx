@@ -12,6 +12,7 @@ import { useHunter } from '../../context/HunterContext';
 import { formatINR, formatDate, getTodayString } from '../../lib/formatters';
 import { Button } from '../common/Button';
 import { PageHeader } from '../common/PageHeader';
+import { HunterHeroCard } from '../common/HunterHeroCard';
 import { DaySavingsSummary, Transaction } from '../../types';
 import { TransactionFormModal } from '../transactions/TransactionFormModal';
 
@@ -130,8 +131,25 @@ export const SavingsCalendarView: React.FC = () => {
         }
       />
 
-      {/* Unified Royal Month Summary Card */}
-      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+      {/* Unified Hunter 350 Tank Month Summary Card */}
+      <HunterHeroCard
+        footer={
+          <div className="grid grid-cols-3 divide-x divide-white/15">
+            <div className="px-3 py-2.5 text-center">
+              <p className="text-[10px] text-white/70 uppercase">Targets Hit</p>
+              <p className="text-xs font-bold font-mono text-[#FFC700]">{monthSummary.achieved} days</p>
+            </div>
+            <div className="px-3 py-2.5 text-center">
+              <p className="text-[10px] text-white/70 uppercase">Partial</p>
+              <p className="text-xs font-bold font-mono text-white">{monthSummary.partial} days</p>
+            </div>
+            <div className="px-3 py-2.5 text-center">
+              <p className="text-[10px] text-white/70 uppercase">Daily Goal</p>
+              <p className="text-xs font-bold font-mono text-white">{formatINR(metrics.dailyRequiredSavings)}</p>
+            </div>
+          </div>
+        }
+      >
         <div className="px-5 py-4 flex items-center justify-between">
           <div>
             <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">{monthName}</p>
@@ -154,22 +172,7 @@ export const SavingsCalendarView: React.FC = () => {
             </button>
           </div>
         </div>
-
-        <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
-          <div className="px-3 py-2.5 text-center">
-            <p className="text-[10px] text-white/70 uppercase">Targets Hit</p>
-            <p className="text-xs font-bold font-mono text-[#FFC700]">{monthSummary.achieved} days</p>
-          </div>
-          <div className="px-3 py-2.5 text-center">
-            <p className="text-[10px] text-white/70 uppercase">Partial</p>
-            <p className="text-xs font-bold font-mono text-white">{monthSummary.partial} days</p>
-          </div>
-          <div className="px-3 py-2.5 text-center">
-            <p className="text-[10px] text-white/70 uppercase">Daily Goal</p>
-            <p className="text-xs font-bold font-mono text-white">{formatINR(metrics.dailyRequiredSavings)}</p>
-          </div>
-        </div>
-      </div>
+      </HunterHeroCard>
 
       {/* Calendar Grid Card */}
       <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-card">

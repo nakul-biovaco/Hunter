@@ -8,6 +8,7 @@ import { useHunter } from '../../context/HunterContext';
 import { formatINR, formatPercent } from '../../lib/formatters';
 import { Button } from '../common/Button';
 import { PageHeader } from '../common/PageHeader';
+import { HunterHeroCard } from '../common/HunterHeroCard';
 
 export const PurchasePlannerView: React.FC = () => {
   const { goal, metrics, accessories, toggleAccessory, setActivePage } = useHunter();
@@ -60,8 +61,21 @@ export const PurchasePlannerView: React.FC = () => {
         }
       />
 
-      {/* Unified Royal On-Road Hero Card */}
-      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+      {/* Unified Hunter 350 Tank On-Road Hero Card */}
+      <HunterHeroCard
+        footer={
+          <div className="grid grid-cols-2 divide-x divide-white/15">
+            <div className="px-4 py-3 text-center">
+              <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Hunter Fund Balance</p>
+              <p className="text-sm font-bold font-mono text-white">{formatINR(metrics.currentBalance)}</p>
+            </div>
+            <div className="px-4 py-3 text-center">
+              <p className="text-[10px] text-[#FFC700] uppercase tracking-wide mb-0.5">Remaining Gap</p>
+              <p className="text-sm font-bold font-mono text-[#FFC700]">{formatINR(fundingGap)}</p>
+            </div>
+          </div>
+        }
+      >
         <div className="px-5 pt-5 pb-4">
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -91,18 +105,7 @@ export const PurchasePlannerView: React.FC = () => {
             </div>
           </div>
         </div>
-
-        <div className="grid grid-cols-2 bg-[#00398A] divide-x divide-white/15">
-          <div className="px-4 py-3 text-center">
-            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Hunter Fund Balance</p>
-            <p className="text-sm font-bold font-mono text-white">{formatINR(metrics.currentBalance)}</p>
-          </div>
-          <div className="px-4 py-3 text-center">
-            <p className="text-[10px] text-[#FFC700] uppercase tracking-wide mb-0.5">Remaining Gap</p>
-            <p className="text-sm font-bold font-mono text-[#FFC700]">{formatINR(fundingGap)}</p>
-          </div>
-        </div>
-      </div>
+      </HunterHeroCard>
 
       {/* Editable Cost Parameters */}
       <div className="bg-white border border-slate-200/80 rounded-3xl p-5 space-y-3 shadow-card">

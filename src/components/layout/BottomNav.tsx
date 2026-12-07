@@ -115,18 +115,18 @@ export const BottomNav: React.FC = () => {
         </div>
       )}
 
-      {/* Balanced 5-Column Native Bottom Bar (Royal Ivory + Cobalt + Gold FAB) */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 pb-safe shadow-sheet">
+      {/* Balanced 5-Column Native Bottom Bar (Hunter Tank Navy + Mumbai Gold FAB) */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#DCE3ED] pb-safe shadow-sheet">
         <div className="grid grid-cols-5 items-end max-w-lg mx-auto h-[62px] px-1">
           {/* Tab 1: Home */}
           <button
             onClick={() => setActivePage('dashboard')}
             className="flex flex-col items-center justify-center h-full py-1 tap-highlight"
           >
-            <div className={`relative flex items-center justify-center ${activePage === 'dashboard' ? 'text-[#0047AB]' : 'text-slate-400'}`}>
+            <div className={`relative flex items-center justify-center ${activePage === 'dashboard' ? 'text-[#133B6B]' : 'text-slate-400'}`}>
               <Home className="w-5 h-5" strokeWidth={activePage === 'dashboard' ? 2.5 : 1.9} />
             </div>
-            <span className={`text-[10px] font-bold mt-1 ${activePage === 'dashboard' ? 'text-[#0047AB]' : 'text-slate-500'}`}>
+            <span className={`text-[10px] font-bold mt-1 ${activePage === 'dashboard' ? 'text-[#133B6B]' : 'text-slate-500'}`}>
               Home
             </span>
           </button>
@@ -136,24 +136,24 @@ export const BottomNav: React.FC = () => {
             onClick={() => setActivePage('transactions')}
             className="flex flex-col items-center justify-center h-full py-1 tap-highlight"
           >
-            <div className={`relative flex items-center justify-center ${activePage === 'transactions' ? 'text-[#0047AB]' : 'text-slate-400'}`}>
+            <div className={`relative flex items-center justify-center ${activePage === 'transactions' ? 'text-[#133B6B]' : 'text-slate-400'}`}>
               <Receipt className="w-5 h-5" strokeWidth={activePage === 'transactions' ? 2.5 : 1.9} />
             </div>
-            <span className={`text-[10px] font-bold mt-1 ${activePage === 'transactions' ? 'text-[#0047AB]' : 'text-slate-500'}`}>
+            <span className={`text-[10px] font-bold mt-1 ${activePage === 'transactions' ? 'text-[#133B6B]' : 'text-slate-500'}`}>
               History
             </span>
           </button>
 
-          {/* Tab 3: Center Action (+) - Royal Blue & Mumbai Gold FAB */}
+          {/* Tab 3: Center Action (+) - Hunter Tank Navy & Mumbai Gold FAB */}
           <div className="flex flex-col items-center justify-start h-full">
             <button
               onClick={() => setIsQuickAddOpen(true)}
-              className="w-12 h-12 rounded-full bg-[#0047AB] hover:bg-[#003888] text-[#FFC700] border-[3px] border-[#FFC700] flex items-center justify-center active:scale-90 transition-transform -translate-y-3.5 shadow-fab"
+              className="w-12 h-12 rounded-full bg-[#133B6B] hover:bg-[#0E2D54] text-[#FFC700] border-[3px] border-[#FFC700] ring-2 ring-[#D93829]/80 flex items-center justify-center active:scale-90 transition-transform -translate-y-3.5 shadow-fab"
               title="Add Deposit"
             >
               <Plus className="w-6 h-6 stroke-[3]" />
             </button>
-            <span className="text-[10px] font-bold text-[#0047AB] -mt-2">
+            <span className="text-[10px] font-bold text-[#133B6B] -mt-2">
               Save
             </span>
           </div>
@@ -163,10 +163,10 @@ export const BottomNav: React.FC = () => {
             onClick={() => setActivePage('calendar')}
             className="flex flex-col items-center justify-center h-full py-1 tap-highlight"
           >
-            <div className={`relative flex items-center justify-center ${activePage === 'calendar' ? 'text-[#0047AB]' : 'text-slate-400'}`}>
+            <div className={`relative flex items-center justify-center ${activePage === 'calendar' ? 'text-[#133B6B]' : 'text-slate-400'}`}>
               <CalendarDays className="w-5 h-5" strokeWidth={activePage === 'calendar' ? 2.5 : 1.9} />
             </div>
-            <span className={`text-[10px] font-bold mt-1 ${activePage === 'calendar' ? 'text-[#0047AB]' : 'text-slate-500'}`}>
+            <span className={`text-[10px] font-bold mt-1 ${activePage === 'calendar' ? 'text-[#133B6B]' : 'text-slate-500'}`}>
               Calendar
             </span>
           </button>
@@ -176,10 +176,10 @@ export const BottomNav: React.FC = () => {
             onClick={() => setIsMoreOpen(true)}
             className="flex flex-col items-center justify-center h-full py-1 tap-highlight"
           >
-            <div className={`relative flex items-center justify-center ${isMoreActive || isMoreOpen ? 'text-[#0047AB]' : 'text-slate-400'}`}>
+            <div className={`relative flex items-center justify-center ${isMoreActive || isMoreOpen ? 'text-[#133B6B]' : 'text-slate-400'}`}>
               <Menu className="w-5 h-5" strokeWidth={isMoreActive || isMoreOpen ? 2.5 : 1.9} />
             </div>
-            <span className={`text-[10px] font-bold mt-1 ${isMoreActive || isMoreOpen ? 'text-[#0047AB]' : 'text-slate-500'}`}>
+            <span className={`text-[10px] font-bold mt-1 ${isMoreActive || isMoreOpen ? 'text-[#133B6B]' : 'text-slate-500'}`}>
               More
             </span>
           </button>

@@ -80,7 +80,23 @@ export const SavingsScoreView: React.FC = () => {
       />
 
       {/* Main SAVESCORE Gauge Card */}
-      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-card border-t-4 border-t-[#0047AB]">
+      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-card">
+        <div className="h-2 bg-[#FFC700] w-full relative overflow-hidden">
+          <svg
+            className="absolute right-0 top-0 h-full w-24 pointer-events-none"
+            viewBox="0 0 96 8"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <polygon points="8,8 14,0 20,0 14,8" fill="#FFFFFF" />
+            <polygon points="22,8 28,0 34,0 28,8" fill="#FFFFFF" />
+            <polygon points="36,8 42,0 48,0 42,8" fill="#FFFFFF" />
+            <polygon points="50,8 56,0 62,0 56,8" fill="#FFFFFF" />
+            <polygon points="64,8 70,0 76,0 70,8" fill="#FFFFFF" />
+            <polygon points="78,8 84,0 90,0 84,8" fill="#FFFFFF" />
+          </svg>
+        </div>
+        <div className="h-[3px] bg-[#133B6B] w-full" />
         <div className="p-5">
         <SavingsScoreGauge
           score={savingsScore.score}
@@ -110,7 +126,7 @@ export const SavingsScoreView: React.FC = () => {
           </div>
           <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-2.5 text-center">
             <p className="text-[10px] text-slate-500 font-semibold">Liquid Cash</p>
-            <p className="text-xs font-black font-mono text-[#0047AB] mt-0.5">
+            <p className="text-xs font-black font-mono text-[#133B6B] mt-0.5">
               {Math.round(savingsScore.cashLiquidityRatio * 100)}%
             </p>
           </div>
@@ -168,20 +184,20 @@ export const SavingsScoreView: React.FC = () => {
             const pct = Math.min(100, Math.round((p.earned / p.maxPoints) * 100));
             const barColor =
               p.rating === 'excellent'
-                ? 'bg-[#0047AB]'
+                ? 'bg-[#133B6B]'
                 : p.rating === 'good'
                 ? 'bg-[#FFC700]'
                 : p.rating === 'fair'
-                ? 'bg-[#FF5E1A]'
-                : 'bg-[#D91E2A]';
+                ? 'bg-[#E85D1A]'
+                : 'bg-[#D93829]';
             const pillColor =
               p.rating === 'excellent'
-                ? 'text-[#0047AB] bg-[#EEF4FF] border-[#0047AB]/20'
+                ? 'text-[#133B6B] bg-[#EDF2F9] border-[#133B6B]/20'
                 : p.rating === 'good'
-                ? 'text-[#003888] bg-[#FFF8DB] border-[#FFC700]'
+                ? 'text-[#0E2D54] bg-[#FFF8DB] border-[#FFC700]'
                 : p.rating === 'fair'
-                ? 'text-[#FF5E1A] bg-[#FFF3EB] border-[#FF5E1A]/25'
-                : 'text-[#D91E2A] bg-[#FFF0F1] border-[#D91E2A]/25';
+                ? 'text-[#E85D1A] bg-[#FFF4EC] border-[#E85D1A]/25'
+                : 'text-[#D93829] bg-[#FFF1EF] border-[#D93829]/25';
 
             return (
               <div key={p.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
@@ -304,24 +320,24 @@ export const SavingsScoreView: React.FC = () => {
           <div className="h-44 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4E7EE" />
-                <XAxis dataKey="date" stroke="#5C677D" fontSize={10} />
-                <YAxis domain={[300, 900]} stroke="#5C677D" fontSize={10} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE3ED" />
+                <XAxis dataKey="date" stroke="#4D617C" fontSize={10} />
+                <YAxis domain={[300, 900]} stroke="#4D617C" fontSize={10} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#ffffff',
-                    borderColor: '#E4E7EE',
+                    borderColor: '#DCE3ED',
                     borderRadius: '14px',
-                    color: '#0F2557',
+                    color: '#102A4C',
                     fontSize: '12px',
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="score"
-                  stroke="#0047AB"
+                  stroke="#133B6B"
                   strokeWidth={2.5}
-                  fill="#0047AB"
+                  fill="#133B6B"
                   fillOpacity={0.12}
                 />
               </AreaChart>

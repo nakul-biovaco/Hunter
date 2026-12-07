@@ -11,6 +11,7 @@ import { formatDate } from '../../lib/formatters';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { PageHeader } from '../common/PageHeader';
+import { HunterHeroCard } from '../common/HunterHeroCard';
 import { ChecklistItem, ChecklistStatus } from '../../types';
 
 export const PurchaseChecklistView: React.FC = () => {
@@ -80,8 +81,25 @@ export const PurchaseChecklistView: React.FC = () => {
         }
       />
 
-      {/* Unified Royal Delivery Progress Hero Card */}
-      <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+      {/* Unified Hunter 350 Tank Delivery Progress Hero Card */}
+      <HunterHeroCard
+        footer={
+          <div className="grid grid-cols-3 divide-x divide-white/15">
+            <div className="px-3 py-2.5 text-center">
+              <p className="text-[10px] text-white/70 uppercase">Done</p>
+              <p className="text-xs font-bold font-mono text-[#FFC700]">{completedCount}</p>
+            </div>
+            <div className="px-3 py-2.5 text-center">
+              <p className="text-[10px] text-white/70 uppercase">In Progress</p>
+              <p className="text-xs font-bold font-mono text-white">{inProgressCount}</p>
+            </div>
+            <div className="px-3 py-2.5 text-center">
+              <p className="text-[10px] text-white/70 uppercase">Pending</p>
+              <p className="text-xs font-bold font-mono text-white">{pendingCount}</p>
+            </div>
+          </div>
+        }
+      >
         <div className="px-5 pt-4 pb-4">
           <div className="flex items-center justify-between">
             <div>
@@ -101,21 +119,7 @@ export const PurchaseChecklistView: React.FC = () => {
             />
           </div>
         </div>
-        <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
-          <div className="px-3 py-2.5 text-center">
-            <p className="text-[10px] text-white/70 uppercase">Done</p>
-            <p className="text-xs font-bold font-mono text-[#FFC700]">{completedCount}</p>
-          </div>
-          <div className="px-3 py-2.5 text-center">
-            <p className="text-[10px] text-white/70 uppercase">In Progress</p>
-            <p className="text-xs font-bold font-mono text-white">{inProgressCount}</p>
-          </div>
-          <div className="px-3 py-2.5 text-center">
-            <p className="text-[10px] text-white/70 uppercase">Pending</p>
-            <p className="text-xs font-bold font-mono text-white">{pendingCount}</p>
-          </div>
-        </div>
-      </div>
+      </HunterHeroCard>
 
       {/* Progress Pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
@@ -123,8 +127,8 @@ export const PurchaseChecklistView: React.FC = () => {
           onClick={() => setActiveFilter('all')}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
             activeFilter === 'all'
-              ? 'bg-[#0047AB] text-white shadow-sm'
-              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0047AB]/40'
+              ? 'bg-[#133B6B] text-white shadow-sm'
+              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#133B6B]/40'
           }`}
         >
           All ({checklist.length})
@@ -133,8 +137,8 @@ export const PurchaseChecklistView: React.FC = () => {
           onClick={() => setActiveFilter('completed')}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
             activeFilter === 'completed'
-              ? 'bg-[#0047AB] text-white shadow-sm'
-              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0047AB]/40'
+              ? 'bg-[#133B6B] text-white shadow-sm'
+              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#133B6B]/40'
           }`}
         >
           Completed ({completedCount})
@@ -143,8 +147,8 @@ export const PurchaseChecklistView: React.FC = () => {
           onClick={() => setActiveFilter('in_progress')}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
             activeFilter === 'in_progress'
-              ? 'bg-[#FF5E1A] text-white shadow-sm'
-              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#FF5E1A]/40'
+              ? 'bg-[#E85D1A] text-white shadow-sm'
+              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#E85D1A]/40'
           }`}
         >
           In Progress ({inProgressCount})
@@ -153,8 +157,8 @@ export const PurchaseChecklistView: React.FC = () => {
           onClick={() => setActiveFilter('pending')}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
             activeFilter === 'pending'
-              ? 'bg-[#D91E2A] text-white shadow-sm'
-              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#D91E2A]/40'
+              ? 'bg-[#D93829] text-white shadow-sm'
+              : 'bg-white border border-slate-200 text-slate-600 hover:border-[#D93829]/40'
           }`}
         >
           Pending ({pendingCount})

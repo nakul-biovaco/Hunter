@@ -3,6 +3,7 @@ import { Bike, Calendar, Wallet, BookOpen, ChevronRight } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
 import { formatINR, formatPercent } from '../../lib/formatters';
 import { maskCurrency } from '../../lib/security';
+import { HunterHeroCard } from '../common/HunterHeroCard';
 
 export const HeroProgressBar: React.FC = () => {
   const { metrics, goal, milestones, setActivePage, isPrivacyMasked } = useHunter();
@@ -12,13 +13,31 @@ export const HeroProgressBar: React.FC = () => {
   const fmt = (v: number) => (isPrivacyMasked ? maskCurrency() : formatINR(v));
 
   return (
-    <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-elevated border-t-4 border-[#FFC700]">
+    <HunterHeroCard
+      className="shadow-elevated"
+      footer={
+        <div className="grid grid-cols-3 text-white divide-x divide-white/15">
+          <div className="px-4 py-3 text-center">
+            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Remaining</p>
+            <p className="text-sm font-bold font-mono">{formatINR(metrics.remainingAmount)}</p>
+          </div>
+          <div className="px-4 py-3 text-center">
+            <p className="text-[10px] text-[#FFC700] uppercase tracking-wide mb-0.5">Daily Goal</p>
+            <p className="text-sm font-bold text-[#FFC700] font-mono">{formatINR(metrics.dailyRequiredSavings)}</p>
+          </div>
+          <div className="px-4 py-3 text-center">
+            <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Weekly</p>
+            <p className="text-sm font-bold font-mono">{formatINR(metrics.weeklyRequiredSavings)}</p>
+          </div>
+        </div>
+      }
+    >
       {/* Top Banner */}
-      <div className="px-5 pt-5 pb-4">
+      <div className="px-5 pt-4 pb-4">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#FFC700] flex items-center justify-center shadow-sm">
-              <Bike className="w-5 h-5 text-[#0047AB]" />
+              <Bike className="w-5 h-5 text-[#133B6B]" />
             </div>
             <div>
               <h2 className="text-sm font-bold text-white leading-tight">{goal.bike_model}</h2>
@@ -52,7 +71,7 @@ export const HeroProgressBar: React.FC = () => {
             className="mt-3.5 w-full grid grid-cols-2 gap-2 p-2.5 rounded-2xl bg-white/10 border border-white/15 hover:bg-white/15 transition-colors text-left"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-xl bg-white text-[#0047AB] flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-xl bg-white text-[#133B6B] flex items-center justify-center shrink-0">
                 <Wallet className="w-3.5 h-3.5" />
               </div>
               <div className="min-w-0">
@@ -62,7 +81,7 @@ export const HeroProgressBar: React.FC = () => {
             </div>
             <div className="flex items-center justify-between gap-1 min-w-0 pl-2 border-l border-white/15">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-xl bg-[#FF5E1A] text-white flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-xl bg-[#E85D1A] text-white flex items-center justify-center shrink-0">
                   <BookOpen className="w-3.5 h-3.5" />
                 </div>
                 <div className="min-w-0">
@@ -99,22 +118,6 @@ export const HeroProgressBar: React.FC = () => {
           )}
         </div>
       </div>
-
-      {/* Bottom Stats Row (Deep Royal Cobalt, Flat) */}
-      <div className="grid grid-cols-3 bg-[#00398A] text-white divide-x divide-white/15">
-        <div className="px-4 py-3 text-center">
-          <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Remaining</p>
-          <p className="text-sm font-bold font-mono">{formatINR(metrics.remainingAmount)}</p>
-        </div>
-        <div className="px-4 py-3 text-center">
-          <p className="text-[10px] text-[#FFC700] uppercase tracking-wide mb-0.5">Daily Goal</p>
-          <p className="text-sm font-bold text-[#FFC700] font-mono">{formatINR(metrics.dailyRequiredSavings)}</p>
-        </div>
-        <div className="px-4 py-3 text-center">
-          <p className="text-[10px] text-white/70 uppercase tracking-wide mb-0.5">Weekly</p>
-          <p className="text-sm font-bold font-mono">{formatINR(metrics.weeklyRequiredSavings)}</p>
-        </div>
-      </div>
-    </div>
+    </HunterHeroCard>
   );
 };

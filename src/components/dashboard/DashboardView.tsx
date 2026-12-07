@@ -15,16 +15,16 @@ const ShortcutCard: React.FC<{
   sub: string;
   onClick: () => void;
   iconBg?: string;
-}> = ({ icon, label, sub, onClick, iconBg = 'bg-[#EEF4FF] text-[#0047AB]' }) => (
+}> = ({ icon, label, sub, onClick, iconBg = 'bg-[#EDF2F9] text-[#133B6B]' }) => (
   <button
     onClick={onClick}
-    className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200 text-left active:scale-[0.98] transition-all tap-highlight w-full shadow-card hover:border-[#0047AB]/35"
+    className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200 text-left active:scale-[0.98] transition-all tap-highlight w-full shadow-card hover:border-[#133B6B]/35"
   >
     <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
       {icon}
     </div>
     <div className="flex-1 min-w-0">
-      <p className="text-sm font-bold text-[#0F2557] truncate">{label}</p>
+      <p className="text-sm font-bold text-[#102A4C] truncate">{label}</p>
       <p className="text-[11px] text-slate-500 truncate">{sub}</p>
     </div>
     <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
@@ -68,14 +68,14 @@ export const DashboardView: React.FC = () => {
             label="Cash & Book Khata"
             sub={`Cash ${formatINR(metrics.cashInHand)} · In Book ${formatINR(metrics.balanceInBook)} (${metrics.activeReceivablesCount} pending)`}
             onClick={() => setActivePage('cash-book')}
-            iconBg="bg-[#FFF3EB] border border-[#FF5E1A]/20 text-[#FF5E1A]"
+            iconBg="bg-[#FFF4EC] border border-[#E85D1A]/20 text-[#E85D1A]"
           />
           <ShortcutCard
             icon={<Gauge className="w-[18px] h-[18px]" />}
             label="SAVESCORE (300–900)"
             sub={`SAVESCORE ${savingsScore.score}/900 (${savingsScore.grade}) · Boost tips & simulator`}
             onClick={() => setActivePage('savings-score')}
-            iconBg="bg-[#EEF4FF] border border-[#0047AB]/15 text-[#0047AB]"
+            iconBg="bg-[#EDF2F9] border border-[#133B6B]/15 text-[#133B6B]"
           />
           <ShortcutCard
             icon={<ShoppingBag className="w-[18px] h-[18px]" />}
@@ -89,14 +89,14 @@ export const DashboardView: React.FC = () => {
             label="Loan Calculator"
             sub="EMI calculator for bike financing"
             onClick={() => setActivePage('loan-calculator')}
-            iconBg="bg-[#FFF0F1] border border-[#D91E2A]/15 text-[#D91E2A]"
+            iconBg="bg-[#FFF1EF] border border-[#D93829]/15 text-[#D93829]"
           />
           <ShortcutCard
             icon={<CheckSquare className="w-[18px] h-[18px]" />}
             label="Purchase Checklist"
             sub={`${completedTasks} of ${checklist.length} delivery steps done`}
             onClick={() => setActivePage('checklist')}
-            iconBg="bg-[#EEF4FF] border border-[#0047AB]/15 text-[#0047AB]"
+            iconBg="bg-[#EDF2F9] border border-[#133B6B]/15 text-[#133B6B]"
           />
         </div>
       </div>

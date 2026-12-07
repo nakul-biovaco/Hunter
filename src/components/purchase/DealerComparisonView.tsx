@@ -10,6 +10,7 @@ import { formatINR } from '../../lib/formatters';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { PageHeader } from '../common/PageHeader';
+import { HunterHeroCard } from '../common/HunterHeroCard';
 
 export const DealerComparisonView: React.FC = () => {
   const {
@@ -82,7 +83,24 @@ export const DealerComparisonView: React.FC = () => {
       />
 
       {preferredQuote && (
-        <div className="bg-[#0047AB] text-white rounded-3xl overflow-hidden shadow-card border-t-4 border-[#FFC700]">
+        <HunterHeroCard
+          footer={
+            <div className="grid grid-cols-3 divide-x divide-white/15">
+              <div className="px-3 py-2.5 text-center">
+                <p className="text-[10px] text-white/70 uppercase">Ex-Showroom</p>
+                <p className="text-xs font-bold font-mono text-white">{formatINR(preferredQuote.ex_showroom)}</p>
+              </div>
+              <div className="px-3 py-2.5 text-center">
+                <p className="text-[10px] text-white/70 uppercase">RTO + Ins</p>
+                <p className="text-xs font-bold font-mono text-white">{formatINR(preferredQuote.rto + preferredQuote.insurance)}</p>
+              </div>
+              <div className="px-3 py-2.5 text-center">
+                <p className="text-[10px] text-white/70 uppercase">Booking</p>
+                <p className="text-xs font-bold font-mono text-[#FFC700]">{formatINR(preferredQuote.booking_amount)}</p>
+              </div>
+            </div>
+          }
+        >
           <div className="px-5 py-4 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Selected Showroom</p>
@@ -94,21 +112,7 @@ export const DealerComparisonView: React.FC = () => {
               <p className="text-[10px] text-white/75">Best Quote</p>
             </div>
           </div>
-          <div className="grid grid-cols-3 bg-[#00398A] divide-x divide-white/15">
-            <div className="px-3 py-2.5 text-center">
-              <p className="text-[10px] text-white/70 uppercase">Ex-Showroom</p>
-              <p className="text-xs font-bold font-mono text-white">{formatINR(preferredQuote.ex_showroom)}</p>
-            </div>
-            <div className="px-3 py-2.5 text-center">
-              <p className="text-[10px] text-white/70 uppercase">RTO + Ins</p>
-              <p className="text-xs font-bold font-mono text-white">{formatINR(preferredQuote.rto + preferredQuote.insurance)}</p>
-            </div>
-            <div className="px-3 py-2.5 text-center">
-              <p className="text-[10px] text-white/70 uppercase">Booking</p>
-              <p className="text-xs font-bold font-mono text-[#FFC700]">{formatINR(preferredQuote.booking_amount)}</p>
-            </div>
-          </div>
-        </div>
+        </HunterHeroCard>
       )}
 
       {/* Quote Cards */}
@@ -123,7 +127,7 @@ export const DealerComparisonView: React.FC = () => {
               key={q.id}
               className={`bg-white border rounded-3xl p-5 space-y-3 transition-all shadow-card ${
                 q.is_preferred
-                  ? 'border-[#0047AB] ring-1 ring-[#0047AB]/25'
+                  ? 'border-[#133B6B] ring-1 ring-[#133B6B]/25'
                   : 'border-slate-200'
               }`}
             >

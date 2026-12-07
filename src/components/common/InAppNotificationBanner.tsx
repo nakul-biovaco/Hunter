@@ -37,10 +37,10 @@ export const InAppNotificationBanner: React.FC = () => {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="pointer-events-auto bg-[#0047AB] text-white border-2 border-[#FFC700] rounded-2xl p-4 shadow-elevated flex items-start justify-between gap-3 animate-slide-up"
+          className="pointer-events-auto bg-[#133B6B] text-white border-2 border-[#FFC700] border-b-[3px] border-b-[#D93829] rounded-2xl p-4 shadow-elevated flex items-start justify-between gap-3 animate-slide-up"
         >
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-xl bg-[#FFC700] text-[#0047AB] flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-8 h-8 rounded-xl bg-[#FFC700] text-[#133B6B] flex items-center justify-center shrink-0 mt-0.5">
               <Bike className="w-4 h-4" />
             </div>
             <div>
@@ -51,7 +51,7 @@ export const InAppNotificationBanner: React.FC = () => {
 
           <button
             onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-            className="w-6 h-6 rounded-full bg-[#D91E2A] flex items-center justify-center text-white shrink-0 tap-highlight"
+            className="w-6 h-6 rounded-full bg-[#D93829] flex items-center justify-center text-white shrink-0 tap-highlight"
           >
             <X className="w-3.5 h-3.5" />
           </button>

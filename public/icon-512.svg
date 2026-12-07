@@ -1,15 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="128" fill="#090a0d"/>
-  <rect x="16" y="16" width="480" height="480" rx="112" stroke="#222836" stroke-width="8"/>
-  <circle cx="256" cy="256" r="180" fill="#12151d" stroke="#a3e635" stroke-width="6" stroke-dasharray="8 8"/>
-  <circle cx="160" cy="310" r="54" stroke="#a3e635" stroke-width="14" fill="#090a0d"/>
-  <circle cx="352" cy="310" r="54" stroke="#a3e635" stroke-width="14" fill="#090a0d"/>
-  <circle cx="160" cy="310" r="20" fill="#a3e635"/>
-  <circle cx="352" cy="310" r="20" fill="#a3e635"/>
-  <path d="M160 310 L220 220 L300 220 L352 310" stroke="#f1f5f9" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M220 220 L240 170 L280 170" stroke="#a3e635" stroke-width="14" stroke-linecap="round"/>
-  <path d="M220 220 L270 310" stroke="#64748b" stroke-width="10"/>
-  <text x="256" y="125" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-weight="900" font-size="38" fill="#a3e635" letter-spacing="4">HUNTER 350</text>
-  <text x="256" y="425" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="28" fill="#f1f5f9" letter-spacing="3">₹1,30,000 FUND</text>
+  <rect width="512" height="512" rx="116" fill="#133B6B"/>
+  <path d="M0 116C0 51.9 51.9 0 116 0H396C460.1 0 512 51.9 512 116V220H0V116Z" fill="#FFC700"/>
+  <polygon points="274,220 304,154 330,154 300,220" fill="#FFFFFF"/>
+  <polygon points="326,220 356,154 382,154 352,220" fill="#FFFFFF"/>
+  <polygon points="378,220 408,154 434,154 404,220" fill="#FFFFFF"/>
+  <polygon points="430,220 460,154 486,154 456,220" fill="#FFFFFF"/>
+  <rect y="220" width="512" height="24" fill="#D93829"/>
+  <circle cx="256" cy="256" r="126" fill="#0E2D54" stroke="#FFC700" stroke-width="12"/>
+  <circle cx="256" cy="256" r="108" stroke="#E85D1A" stroke-width="5" fill="none"/>
+  <text x="256" y="244" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-weight="900" font-size="52" fill="#FFC700" letter-spacing="2">HUNTER</text>
+  <text x="256" y="302" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="34" fill="#FFFFFF" letter-spacing="4">350 · FUND</text>
 </svg>
-
