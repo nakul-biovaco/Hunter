@@ -206,7 +206,7 @@ export function calculateSavingsScore(
   const totalBonus = abilityPoints + consistencyPoints + progressPoints + disciplinePoints + liquidityPoints;
   const score = Math.round(clamp(300 + totalBonus, 300, 900));
 
-  // Grade & Theme (Hunter 350 Mumbai Yellow Palette)
+  // Grade & Theme (Royal Balanced 4-Color Palette: Gold, Cobalt, Orange, Crimson)
   let grade: SavingsScoreResult['grade'] = 'Needs Focus';
   let tagline = 'Boost consistency & daily savings to accelerate';
   let colorClass = 'text-[#D91E2A]';
@@ -215,10 +215,10 @@ export function calculateSavingsScore(
 
   if (score >= 820) {
     grade = 'Prime Elite';
-    tagline = 'Unstoppable savings discipline — delivery ready pace!';
-    colorClass = 'text-[#121212]';
-    badgeClass = 'bg-[#FFC700] text-[#121212] border-[#121212]/20';
-    accentHex = '#121212';
+    tagline = 'Royal savings discipline — delivery ready pace!';
+    colorClass = 'text-[#0047AB]';
+    badgeClass = 'bg-[#FFC700] text-[#0047AB] border-[#FFC700]';
+    accentHex = '#0047AB';
   } else if (score >= 750) {
     grade = 'Excellent';
     tagline = 'Strong SAVESCORE ability & clean cash liquidity';
@@ -228,8 +228,8 @@ export function calculateSavingsScore(
   } else if (score >= 670) {
     grade = 'Good';
     tagline = 'Steady progress — keep daily deposits consistent';
-    colorClass = 'text-[#121212]';
-    badgeClass = 'bg-[#FFC700]/25 text-[#121212] border-[#FFC700]';
+    colorClass = 'text-[#003888]';
+    badgeClass = 'bg-[#FFF7D6] text-[#0047AB] border-[#FFC700]';
     accentHex = '#FFC700';
   } else if (score >= 560) {
     grade = 'Fair';

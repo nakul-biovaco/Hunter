@@ -84,8 +84,7 @@ export const SavingsScoreView: React.FC = () => {
       </div>
 
       {/* Main SAVESCORE Gauge Card */}
-      <div className="bg-white border-2 border-[#FFC700] rounded-3xl overflow-hidden shadow-card">
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#D91E2A] via-[#FF5E1A] via-[#FFC700] to-[#0047AB]" />
+      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-card border-t-4 border-t-[#0047AB]">
         <div className="p-5">
         <SavingsScoreGauge
           score={savingsScore.score}
@@ -181,12 +180,12 @@ export const SavingsScoreView: React.FC = () => {
                 : 'bg-[#D91E2A]';
             const pillColor =
               p.rating === 'excellent'
-                ? 'text-[#0047AB] bg-emerald-50 border-emerald-200'
+                ? 'text-[#0047AB] bg-[#EEF4FF] border-[#0047AB]/20'
                 : p.rating === 'good'
-                ? 'text-[#121212] bg-[#FFC700]/25 border-[#FFC700]'
+                ? 'text-[#003888] bg-[#FFF8DB] border-[#FFC700]'
                 : p.rating === 'fair'
-                ? 'text-[#FF5E1A] bg-amber-50 border-amber-200'
-                : 'text-[#D91E2A] bg-rose-50 border-rose-200';
+                ? 'text-[#FF5E1A] bg-[#FFF3EB] border-[#FF5E1A]/25'
+                : 'text-[#D91E2A] bg-[#FFF0F1] border-[#D91E2A]/25';
 
             return (
               <div key={p.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
@@ -309,20 +308,15 @@ export const SavingsScoreView: React.FC = () => {
           <div className="h-44 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData}>
-                <defs>
-                  <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#FFC700" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#0047AB" stopOpacity={0.04} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E2DC" />
-                <XAxis dataKey="date" stroke="#64645E" fontSize={10} />
-                <YAxis domain={[300, 900]} stroke="#64645E" fontSize={10} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E4E7EE" />
+                <XAxis dataKey="date" stroke="#5C677D" fontSize={10} />
+                <YAxis domain={[300, 900]} stroke="#5C677D" fontSize={10} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#ffffff',
-                    borderColor: '#E2E2DC',
+                    borderColor: '#E4E7EE',
                     borderRadius: '14px',
+                    color: '#0F2557',
                     fontSize: '12px',
                   }}
                 />
@@ -331,8 +325,8 @@ export const SavingsScoreView: React.FC = () => {
                   dataKey="score"
                   stroke="#0047AB"
                   strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#scoreGrad)"
+                  fill="#0047AB"
+                  fillOpacity={0.12}
                 />
               </AreaChart>
             </ResponsiveContainer>

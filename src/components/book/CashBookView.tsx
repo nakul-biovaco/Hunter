@@ -394,21 +394,21 @@ export const CashBookView: React.FC = () => {
         </div>
       )}
 
-      {/* Split Summary: Total Net Fund = Cash in Hand + Balance in Book */}
-      <div className="bg-white border-2 border-[#FFC700] rounded-3xl overflow-hidden shadow-card">
-        <div className="bg-[#FFC700] px-5 py-3.5 flex items-center justify-between">
+      {/* Split Summary: Royal Cobalt Header + Balanced Cash in Hand & Balance in Book */}
+      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-card">
+        <div className="bg-[#0047AB] px-5 py-4 flex items-center justify-between border-t-4 border-[#FFC700]">
           <div>
-            <p className="text-[10px] font-extrabold text-[#003888] uppercase tracking-wider">Total Net Fund (Book Value)</p>
-            <p className="text-2xl font-black font-mono text-[#002B6B] mt-0.5">{fmtAmt(metrics.currentBalance)}</p>
+            <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Total Net Fund (Book Value)</p>
+            <p className="text-2xl font-black font-mono text-[#FFC700] mt-0.5">{fmtAmt(metrics.currentBalance)}</p>
           </div>
-          <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-[#0047AB] text-[#FFC700]">
+          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-white border border-white/20">
             {metrics.liquidPercentage}% Liquid
           </span>
         </div>
 
         <div className="p-4 space-y-3">
-          {/* Stacked Liquid vs Book bar */}
-          <div className="w-full h-3 bg-[#FF5E1A] rounded-full overflow-hidden flex border border-[#0047AB]/20">
+          {/* Clean flat Liquid vs Book bar */}
+          <div className="w-full h-2.5 bg-[#FFF3EB] rounded-full overflow-hidden flex border border-slate-200">
             <div
               className="h-full bg-[#0047AB] transition-all duration-500"
               style={{ width: `${metrics.liquidPercentage}%` }}
@@ -416,39 +416,39 @@ export const CashBookView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="p-3.5 rounded-2xl bg-[#0047AB] text-white shadow-sm">
-              <div className="flex items-center gap-1.5 text-[#FFC700] mb-1">
+            <div className="p-3.5 rounded-2xl bg-[#EEF4FF] border border-[#0047AB]/20">
+              <div className="flex items-center gap-1.5 text-[#0047AB] mb-1">
                 <Wallet className="w-4 h-4" />
                 <span className="text-[11px] font-bold uppercase">Cash in Hand</span>
               </div>
-              <p className={`text-lg font-black font-mono ${metrics.cashInHand < 0 ? 'text-[#FFC700]' : 'text-white'}`}>
+              <p className={`text-lg font-black font-mono ${metrics.cashInHand < 0 ? 'text-[#D91E2A]' : 'text-[#0047AB]'}`}>
                 {fmtAmt(metrics.cashInHand)}
               </p>
-              <p className="text-[10px] text-white/75 mt-0.5">Ready cash/bank for Hunter</p>
+              <p className="text-[10px] text-slate-500 mt-0.5">Ready cash/bank for Hunter</p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#FF5E1A] text-white shadow-sm">
-              <div className="flex items-center gap-1.5 text-[#FFC700] mb-1">
+            <div className="p-3.5 rounded-2xl bg-[#FFF3EB] border border-[#FF5E1A]/25">
+              <div className="flex items-center gap-1.5 text-[#FF5E1A] mb-1">
                 <BookOpen className="w-4 h-4" />
                 <span className="text-[11px] font-bold uppercase">Balance in Book</span>
               </div>
-              <p className="text-lg font-black font-mono text-white">{fmtAmt(metrics.balanceInBook)}</p>
-              <p className="text-[10px] text-white/85 mt-0.5">
+              <p className="text-lg font-black font-mono text-[#CC4308]">{fmtAmt(metrics.balanceInBook)}</p>
+              <p className="text-[10px] text-slate-500 mt-0.5">
                 {counts.active} {counts.active === 1 ? 'person' : 'people'} to collect
               </p>
             </div>
           </div>
 
           {metrics.overdueBookAmount > 0 && (
-            <div className="p-3 rounded-2xl bg-[#D91E2A] text-white flex items-center justify-between text-xs shadow-sm">
-              <div className="flex items-center gap-2 font-bold">
-                <AlertTriangle className="w-4 h-4 text-[#FFC700] shrink-0" />
+            <div className="p-3 rounded-2xl bg-[#FFF0F1] border border-[#D91E2A]/25 text-[#D91E2A] flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2 font-semibold">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{counts.overdue} overdue · {fmtAmt(metrics.overdueBookAmount)} past due date</span>
               </div>
               <button
                 type="button"
                 onClick={() => setFilterTab('overdue')}
-                className="font-black underline text-[#FFC700] shrink-0"
+                className="font-bold underline shrink-0"
               >
                 View
               </button>

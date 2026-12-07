@@ -205,22 +205,16 @@ export const AnalyticsView: React.FC = () => {
         <div className="h-56 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={cumulativeData}>
-              <defs>
-                <linearGradient id="appGreenGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0047AB" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#FFC700" stopOpacity={0.02} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E2DC" />
-              <XAxis dataKey="date" stroke="#64645E" fontSize={10} />
-              <YAxis stroke="#64645E" fontSize={10} tickFormatter={(v) => `₹${v / 1000}k`} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E4E7EE" />
+              <XAxis dataKey="date" stroke="#5C677D" fontSize={10} />
+              <YAxis stroke="#5C677D" fontSize={10} tickFormatter={(v) => `₹${v / 1000}k`} />
               <Tooltip
                 contentStyle={{
                   backgroundColor: '#ffffff',
-                  borderColor: '#E2E2DC',
+                  borderColor: '#E4E7EE',
                   borderRadius: '16px',
-                  color: '#121212',
-                  boxShadow: '0 4px 20px rgba(18,18,18,0.08)',
+                  color: '#0F2557',
+                  boxShadow: '0 4px 20px rgba(15,37,87,0.08)',
                   fontSize: '12px',
                 }}
                 formatter={(val: any) => [formatINR(val), 'Balance']}
@@ -230,8 +224,8 @@ export const AnalyticsView: React.FC = () => {
                 dataKey="balance"
                 stroke="#0047AB"
                 strokeWidth={2.5}
-                fillOpacity={1}
-                fill="url(#appGreenGrad)"
+                fill="#0047AB"
+                fillOpacity={0.12}
               />
               <Line
                 type="monotone"

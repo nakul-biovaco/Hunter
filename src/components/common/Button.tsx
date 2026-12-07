@@ -21,13 +21,13 @@ export const Button: React.FC<ButtonProps> = ({
     primary:
       'bg-[#0047AB] hover:bg-[#003888] text-white font-bold shadow-sm border border-[#0047AB]',
     secondary:
-      'bg-[#FFC700]/20 hover:bg-[#FFC700]/35 text-[#121212] border border-[#FFC700] font-bold',
+      'bg-[#FFF7D6] hover:bg-[#FFE999] text-[#0047AB] border border-[#FFC700] font-bold',
     danger:
-      'bg-[#D91E2A] hover:bg-[#B01620] text-white border border-[#D91E2A] font-bold',
+      'bg-[#D91E2A] hover:bg-[#AE1620] text-white border border-[#D91E2A] font-bold',
     ghost:
-      'bg-transparent hover:bg-[#FFC700]/15 text-[#0047AB] hover:text-[#003888] font-semibold',
+      'bg-transparent hover:bg-[#EEF4FF] text-[#0047AB] hover:text-[#003888] font-semibold',
     outline:
-      'bg-white border border-[#0047AB]/35 hover:border-[#0047AB] hover:bg-[#0047AB]/5 text-[#0047AB] font-semibold',
+      'bg-white border border-[#0047AB]/35 hover:border-[#0047AB] hover:bg-[#EEF4FF] text-[#0047AB] font-semibold',
   };
 
   const sizeStyles = {

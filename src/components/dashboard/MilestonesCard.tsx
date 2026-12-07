@@ -9,12 +9,12 @@ export const MilestonesCard: React.FC = () => {
   const achievedCount = milestones.filter((m) => m.isAchieved).length;
 
   return (
-    <div className="bg-white border-2 border-[#0047AB]/20 rounded-3xl p-5 shadow-card">
+    <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-card">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#FFC700] flex items-center justify-center shadow-sm">
-            <Trophy className="w-4 h-4 text-[#0047AB]" />
+          <div className="w-8 h-8 rounded-xl bg-[#FFF8DB] border border-[#FFC700]/50 flex items-center justify-center">
+            <Trophy className="w-4 h-4 text-[#B45309]" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900">Milestones</h3>
@@ -75,7 +75,7 @@ export const MilestonesCard: React.FC = () => {
                 {isNext && (
                   <div className="mt-1.5 w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
                     <div
-                      className="bg-emerald-600 h-1.5 rounded-full transition-all duration-300 progress-shimmer"
+                      className="bg-[#0047AB] h-1.5 rounded-full transition-all duration-300"
                       style={{ width: `${m.progressPercent}%` }}
                     />
                   </div>

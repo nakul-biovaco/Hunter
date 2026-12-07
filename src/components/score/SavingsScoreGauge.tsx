@@ -91,12 +91,12 @@ export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({
               y1={cy}
               x2={needleTip.x}
               y2={needleTip.y}
-              stroke="#0f172a"
+              stroke="#0047AB"
               strokeWidth="3.2"
               strokeLinecap="round"
             />
-            <circle cx={cx} cy={cy} r="6.5" fill="#0f172a" />
-            <circle cx={cx} cy={cy} r="2.8" fill="#ffffff" />
+            <circle cx={cx} cy={cy} r="6.5" fill="#0047AB" />
+            <circle cx={cx} cy={cy} r="2.8" fill="#FFC700" />
           </>
         )}
 
@@ -113,19 +113,19 @@ export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({
         {/* Scale labels (large gauge only) */}
         {size === 'lg' && (
           <>
-            <text x="20" y="128" fontSize="10" fontWeight="700" fill="#64748b" textAnchor="middle">
+            <text x="20" y="128" fontSize="10" fontWeight="700" fill="#D91E2A" textAnchor="middle">
               300
             </text>
-            <text x="58" y="45" fontSize="9.5" fontWeight="600" fill="#94a3b8" textAnchor="middle">
+            <text x="58" y="45" fontSize="9.5" fontWeight="600" fill="#FF5E1A" textAnchor="middle">
               560
             </text>
-            <text x="120" y="16" fontSize="9.5" fontWeight="600" fill="#94a3b8" textAnchor="middle">
+            <text x="120" y="16" fontSize="9.5" fontWeight="600" fill="#B45309" textAnchor="middle">
               670
             </text>
-            <text x="186" y="45" fontSize="9.5" fontWeight="600" fill="#94a3b8" textAnchor="middle">
+            <text x="186" y="45" fontSize="9.5" fontWeight="600" fill="#0047AB" textAnchor="middle">
               750
             </text>
-            <text x="220" y="128" fontSize="10" fontWeight="700" fill="#121212" textAnchor="middle">
+            <text x="220" y="128" fontSize="10" fontWeight="700" fill="#0047AB" textAnchor="middle">
               900
             </text>
           </>
@@ -138,7 +138,7 @@ export const SavingsScoreGauge: React.FC<SavingsScoreGaugeProps> = ({
             y={cy - 10}
             fontSize="36"
             fontWeight="900"
-            fill="#0f172a"
+            fill="#0047AB"
             textAnchor="middle"
             className="font-mono"
           >

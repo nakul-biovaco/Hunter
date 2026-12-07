@@ -20,9 +20,9 @@ export const KpiGrid: React.FC = () => {
       sub: `${formatPercent(metrics.progressPercentage)} done`,
       icon: Wallet,
       color: 'text-[#0047AB]',
-      bg: 'bg-[#0047AB] text-white',
-      iconTint: 'text-[#FFC700]',
-      border: 'border-[#0047AB]/25',
+      bg: 'bg-[#EEF4FF] border border-[#0047AB]/15',
+      iconTint: 'text-[#0047AB]',
+      border: 'border-slate-200',
     },
     {
       id: 'remaining',
@@ -31,9 +31,9 @@ export const KpiGrid: React.FC = () => {
       sub: `of ${formatINR(metrics.targetAmount)}`,
       icon: Clock,
       color: 'text-[#D91E2A]',
-      bg: 'bg-[#D91E2A] text-white',
-      iconTint: 'text-white',
-      border: 'border-[#D91E2A]/25',
+      bg: 'bg-[#FFF0F1] border border-[#D91E2A]/15',
+      iconTint: 'text-[#D91E2A]',
+      border: 'border-slate-200',
     },
     {
       id: 'daily',
@@ -42,9 +42,9 @@ export const KpiGrid: React.FC = () => {
       sub: 'per day',
       icon: Flame,
       color: 'text-[#FF5E1A]',
-      bg: 'bg-[#FF5E1A] text-white',
-      iconTint: 'text-[#FFC700]',
-      border: 'border-[#FF5E1A]/30',
+      bg: 'bg-[#FFF3EB] border border-[#FF5E1A]/20',
+      iconTint: 'text-[#FF5E1A]',
+      border: 'border-slate-200',
     },
     {
       id: 'days',
@@ -52,10 +52,10 @@ export const KpiGrid: React.FC = () => {
       value: `${metrics.daysRemaining}`,
       sub: 'until 10 Jan 2027',
       icon: Calendar,
-      color: 'text-[#002B6B]',
-      bg: 'bg-[#FFC700] text-[#121212]',
+      color: 'text-[#0F2557]',
+      bg: 'bg-[#FFF8DB] border border-[#FFC700]/45',
       iconTint: 'text-[#0047AB]',
-      border: 'border-[#FFC700]',
+      border: 'border-slate-200',
     },
   ];
 
@@ -149,16 +149,16 @@ export const KpiGrid: React.FC = () => {
           return (
             <div
               key={kpi.id}
-              className={`bg-white border-2 ${kpi.border || 'border-[#FFC700]/50'} rounded-2xl p-4 shadow-card`}
+              className="bg-white border border-slate-200 rounded-2xl p-4 shadow-card"
             >
               <div className="flex items-center gap-2 mb-3">
-                <div className={`w-7 h-7 rounded-xl flex items-center justify-center shadow-sm ${kpi.bg}`}>
-                  <Icon className={`w-3.5 h-3.5 ${kpi.iconTint || ''}`} />
+                <div className={`w-7 h-7 rounded-xl flex items-center justify-center ${kpi.bg}`}>
+                  <Icon className={`w-3.5 h-3.5 ${kpi.iconTint || kpi.color}`} />
                 </div>
-                <span className="text-[11px] font-bold text-slate-600">{kpi.label}</span>
+                <span className="text-[11px] font-semibold text-slate-500">{kpi.label}</span>
               </div>
               <p className={`text-lg font-black font-mono leading-none ${kpi.color}`}>{kpi.value}</p>
-              <p className="text-[10px] text-slate-500 font-medium mt-1.5">{kpi.sub}</p>
+              <p className="text-[10px] text-slate-500 mt-1.5">{kpi.sub}</p>
             </div>
           );
         })}

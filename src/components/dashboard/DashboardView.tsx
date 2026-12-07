@@ -15,19 +15,19 @@ const ShortcutCard: React.FC<{
   sub: string;
   onClick: () => void;
   iconBg?: string;
-}> = ({ icon, label, sub, onClick, iconBg = 'bg-[#0047AB] text-[#FFC700]' }) => (
+}> = ({ icon, label, sub, onClick, iconBg = 'bg-[#EEF4FF] text-[#0047AB]' }) => (
   <button
     onClick={onClick}
-    className="flex items-center gap-3 p-4 rounded-2xl bg-white border-2 border-[#FFC700]/60 text-left active:scale-[0.98] transition-all tap-highlight w-full shadow-card hover:border-[#0047AB]"
+    className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200 text-left active:scale-[0.98] transition-all tap-highlight w-full shadow-card hover:border-[#0047AB]/35"
   >
-    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${iconBg}`}>
+    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
       {icon}
     </div>
     <div className="flex-1 min-w-0">
-      <p className="text-sm font-bold text-[#121212] truncate">{label}</p>
-      <p className="text-[11px] text-slate-600 truncate">{sub}</p>
+      <p className="text-sm font-bold text-[#0F2557] truncate">{label}</p>
+      <p className="text-[11px] text-slate-500 truncate">{sub}</p>
     </div>
-    <ChevronRight className="w-4 h-4 text-[#0047AB] shrink-0" />
+    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
   </button>
 );
 
@@ -68,35 +68,35 @@ export const DashboardView: React.FC = () => {
             label="Cash & Book Khata"
             sub={`Cash ${formatINR(metrics.cashInHand)} · In Book ${formatINR(metrics.balanceInBook)} (${metrics.activeReceivablesCount} pending)`}
             onClick={() => setActivePage('cash-book')}
-            iconBg="bg-[#FF5E1A] text-white"
+            iconBg="bg-[#FFF3EB] border border-[#FF5E1A]/20 text-[#FF5E1A]"
           />
           <ShortcutCard
             icon={<Gauge className="w-[18px] h-[18px]" />}
             label="SAVESCORE (300–900)"
             sub={`SAVESCORE ${savingsScore.score}/900 (${savingsScore.grade}) · Boost tips & simulator`}
             onClick={() => setActivePage('savings-score')}
-            iconBg="bg-[#0047AB] text-[#FFC700]"
+            iconBg="bg-[#EEF4FF] border border-[#0047AB]/15 text-[#0047AB]"
           />
           <ShortcutCard
             icon={<ShoppingBag className="w-[18px] h-[18px]" />}
             label="Purchase Planner"
             sub="On-road price & accessories breakdown"
             onClick={() => setActivePage('purchase-planner')}
-            iconBg="bg-[#FFC700] text-[#0047AB]"
+            iconBg="bg-[#FFF8DB] border border-[#FFC700]/45 text-[#B45309]"
           />
           <ShortcutCard
             icon={<Calculator className="w-[18px] h-[18px]" />}
             label="Loan Calculator"
             sub="EMI calculator for bike financing"
             onClick={() => setActivePage('loan-calculator')}
-            iconBg="bg-[#D91E2A] text-white"
+            iconBg="bg-[#FFF0F1] border border-[#D91E2A]/15 text-[#D91E2A]"
           />
           <ShortcutCard
             icon={<CheckSquare className="w-[18px] h-[18px]" />}
             label="Purchase Checklist"
             sub={`${completedTasks} of ${checklist.length} delivery steps done`}
             onClick={() => setActivePage('checklist')}
-            iconBg="bg-[#0047AB] text-white"
+            iconBg="bg-[#EEF4FF] border border-[#0047AB]/15 text-[#0047AB]"
           />
         </div>
       </div>
