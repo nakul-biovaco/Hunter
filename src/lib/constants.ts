@@ -1,12 +1,19 @@
 import { Milestone, ChecklistItem, DealerQuote, AccessoryItem } from '../types';
+import { addDaysToDateString, formatINR, getTodayString } from './formatters';
+
+export function getInitialDefaultTargetDate(): string {
+  const today = getTodayString();
+  const candidate = '2027-01-10';
+  return candidate > today ? candidate : addDaysToDateString(today, 30);
+}
 
 export const APP_CONFIG = {
   name: 'HUNTER FUND',
-  subtitle: 'Hunter 350 Purchase Planner 2027',
+  subtitle: 'Hunter 350 Purchase Planner',
   bikeModel: 'Royal Enfield Hunter 350',
   defaultVariant: 'Dapper / Rio Edition',
   defaultColour: 'Mumbai Yellow',
-  defaultTargetDate: '2027-01-10', // 10 January 2027
+  defaultTargetDate: getInitialDefaultTargetDate(),
   defaultTargetAmount: 130000,
   defaultOpeningBalance: 0,
   initialRecordedDeposit: 52000,
@@ -36,50 +43,62 @@ export const WITHDRAWAL_CATEGORIES = [
   'Other',
 ] as const;
 
-export const DEFAULT_MILESTONES: Milestone[] = [
-  {
-    amount: 10000,
-    label: '₹10,000 Milestone',
-    description: 'First gear engaged. Ignition spark initiated.',
-    iconName: 'Sparkles',
-  },
-  {
-    amount: 25000,
-    label: '₹25,000 Milestone',
-    description: 'Booking amount & initial gear secured.',
-    iconName: 'Key',
-  },
-  {
-    amount: 50000,
-    label: '₹50,000 Milestone',
-    description: 'Substantial down payment base reached.',
-    iconName: 'ShieldCheck',
-  },
-  {
-    amount: 75000,
-    label: '₹75,000 Milestone',
-    description: 'Halfway cruising through the target corridor.',
-    iconName: 'Gauge',
-  },
-  {
-    amount: 100000,
-    label: '₹1,00,000 Milestone',
-    description: 'Six figures unlocked! The Hunter 350 is within reach.',
-    iconName: 'Award',
-  },
-  {
-    amount: 115000,
-    label: '₹1,15,000 Milestone',
-    description: 'Final stretch. Pre-delivery inspection readiness.',
-    iconName: 'Flame',
-  },
-  {
-    amount: 130000,
-    label: '₹1,30,000 Target Conquered',
-    description: 'Mission accomplished! Ready to roll out the Mumbai Yellow.',
-    iconName: 'Trophy',
-  },
-];
+export function buildDynamicMilestones(targetAmount: number, bikeColour?: string): Milestone[] {
+  const safeTarget = Math.max(1000, Math.round(Number(targetAmount) || APP_CONFIG.defaultTargetAmount));
+  const colour = (bikeColour || APP_CONFIG.defaultColour).trim();
+
+  if (safeTarget === 130000) {
+    return [
+      { amount: 10000, label: '₹10,000 Milestone', description: 'First gear engaged. Ignition spark initiated.', iconName: 'Sparkles' },
+      { amount: 25000, label: '₹25,000 Milestone', description: 'Booking amount & initial gear secured.', iconName: 'Key' },
+      { amount: 50000, label: '₹50,000 Milestone', description: 'Substantial down payment base reached.', iconName: 'ShieldCheck' },
+      { amount: 75000, label: '₹75,000 Milestone', description: 'Halfway cruising through the target corridor.', iconName: 'Gauge' },
+      { amount: 100000, label: '₹1,00,000 Milestone', description: 'Six figures unlocked! The Hunter 350 is within reach.', iconName: 'Award' },
+      { amount: 115000, label: '₹1,15,000 Milestone', description: 'Final stretch. Pre-delivery inspection readiness.', iconName: 'Flame' },
+      { amount: 130000, label: `${formatINR(130000)} Target Conquered`, description: `Mission accomplished! Ready to roll out the ${colour}.`, iconName: 'Trophy' },
+    ];
+  }
+
+  const ratios = [0.08, 0.2, 0.38, 0.58, 0.77, 0.89, 1.0];
+  const step = safeTarget >= 50000 ? 1000 : safeTarget >= 15000 ? 500 : 100;
+  const descriptors = [
+    'First gear engaged. Ignition spark initiated.',
+    'Booking reserve & safety gear secured.',
+    'Solid momentum built towards your fund.',
+    'Over halfway cruising through target corridor.',
+    'Strong capital cushion locked in.',
+    'Final stretch. Pre-delivery readiness.',
+    `Mission accomplished! Ready to roll out the ${colour}.`,
+  ];
+  const icons = ['Sparkles', 'Key', 'ShieldCheck', 'Gauge', 'Award', 'Flame', 'Trophy'];
+
+  const rawAmounts = ratios.map((r, idx) =>
+    idx === ratios.length - 1 ? safeTarget : Math.max(step, Math.round((safeTarget * r) / step) * step)
+  );
+  // Guarantee strictly increasing amounts below target
+  const unique: number[] = [];
+  rawAmounts.forEach((amt, idx) => {
+    if (idx === rawAmounts.length - 1) {
+      unique.push(safeTarget);
+    } else if (amt < safeTarget && (unique.length === 0 || amt > unique[unique.length - 1])) {
+      unique.push(amt);
+    }
+  });
+  if (unique[unique.length - 1] !== safeTarget) unique.push(safeTarget);
+
+  return unique.map((amount, idx) => {
+    const isFinal = idx === unique.length - 1;
+    const labelPrefix = formatINR(amount);
+    return {
+      amount,
+      label: isFinal ? `${labelPrefix} Target Conquered` : `${labelPrefix} Milestone`,
+      description: isFinal ? descriptors[6] : descriptors[Math.min(idx, 5)],
+      iconName: isFinal ? 'Trophy' : icons[Math.min(idx, 5)],
+    };
+  });
+}
+
+export const DEFAULT_MILESTONES: Milestone[] = buildDynamicMilestones(APP_CONFIG.defaultTargetAmount, APP_CONFIG.defaultColour);
 
 export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'id' | 'created_at'>[] = [
   {

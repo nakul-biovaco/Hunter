@@ -50,11 +50,15 @@ export const KpiGrid: React.FC = () => {
       id: 'days',
       label: 'Days Left',
       value: `${metrics.daysRemaining}`,
-      sub: 'until 10 Jan 2027',
+      sub: metrics.targetAchieved
+        ? 'Target achieved!'
+        : metrics.targetDatePassed
+          ? `Due ${formatDate(goal.target_date, 'medium')}`
+          : `until ${formatDate(goal.target_date, 'medium')}`,
       icon: Calendar,
-      color: 'text-[#102A4C]',
+      color: metrics.targetDatePassed && !metrics.targetAchieved ? 'text-[#D93829]' : 'text-[#102A4C]',
       bg: 'bg-[#FFF8DB] border border-[#FFC700]/45',
-      iconTint: 'text-[#133B6B]',
+      iconTint: metrics.targetDatePassed && !metrics.targetAchieved ? 'text-[#D93829]' : 'text-[#133B6B]',
       border: 'border-slate-200',
     },
   ];
@@ -130,8 +134,8 @@ export const KpiGrid: React.FC = () => {
         metrics.projectedCompletionDate === 'Achieved'
           ? 'Achieved!'
           : metrics.projectedCompletionDate === 'Pending Activity'
-          ? 'On Track'
-          : formatDate(metrics.projectedCompletionDate || goal.target_date, 'short'),
+            ? 'On Track'
+            : formatDate(metrics.projectedCompletionDate || goal.target_date, 'short'),
       sub: metrics.isPaceAhead ? '🏁 Ahead of schedule' : 'Steady pace',
       icon: Sparkles,
       color: 'text-emerald-700',

@@ -93,12 +93,52 @@ async function getReminderState() {
   return null;
 }
 
+function getLocalTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function calcCalendarDaysLeft(fromIso, toIso) {
+  const f = new Date(fromIso + 'T00:00:00');
+  const t = new Date(toIso + 'T00:00:00');
+  if (isNaN(f.getTime()) || isNaN(t.getTime())) return 0;
+  return Math.max(0, Math.round((t.getTime() - f.getTime()) / 86400000));
+}
+
 // Check and trigger hourly notification if deposit is pending
 async function triggerHourlyNotificationIfPending(stateOverride) {
   const state = stateOverride || (await getReminderState());
   if (!state || !state.enabled) return;
 
-  const neededToday = Number(state.neededToday) || 0;
+  const todayIso = getLocalTodayIso();
+  const isSameDay = state.todayDate === todayIso;
+  const remaining = Math.max(0, Number(state.remainingAmount) || 0);
+
+  let planned;
+  let actual;
+  let neededToday;
+
+  if (isSameDay) {
+    neededToday = Number(state.neededToday) || 0;
+    planned = Number(state.todayPlannedSavings) || neededToday;
+    actual = Number(state.todayActualSavings) || 0;
+  } else {
+    // Recompute across midnight dynamically from targetDate & remainingAmount
+    actual = 0;
+    const days = state.targetDate ? calcCalendarDaysLeft(todayIso, state.targetDate) : Number(state.daysRemaining) || 0;
+    if (remaining <= 0) {
+      planned = 0;
+    } else if (days > 0) {
+      planned = Math.ceil(remaining / days);
+    } else {
+      planned = remaining;
+    }
+    neededToday = planned;
+  }
+
   // If neededToday <= 0, today's deposit is completed! Do NOT disturb.
   if (neededToday <= 0) {
     console.log('[SW] Today target is already met or deposited. Skipping hourly notification.');
@@ -125,8 +165,6 @@ async function triggerHourlyNotificationIfPending(stateOverride) {
     }
   }
 
-  const planned = Number(state.todayPlannedSavings) || neededToday;
-  const actual = Number(state.todayActualSavings) || 0;
   const bikeName = state.bikeModel || 'Royal Enfield Hunter 350';
 
   let title;

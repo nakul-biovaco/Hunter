@@ -52,3 +52,4 @@ export const HunterHeroCard: React.FC<HunterHeroCardProps> = ({
     </div>
   );
 };
+

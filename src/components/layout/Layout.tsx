@@ -23,19 +23,19 @@ export const Layout: React.FC = () => {
 
   const renderActiveView = () => {
     switch (activePage) {
-      case 'dashboard':       return <DashboardView />;
-      case 'savings-score':   return <SavingsScoreView />;
-      case 'cash-book':       return <CashBookView />;
+      case 'dashboard': return <DashboardView />;
+      case 'savings-score': return <SavingsScoreView />;
+      case 'cash-book': return <CashBookView />;
       case 'add-transaction': return <TransactionsView />;
-      case 'transactions':    return <TransactionsView />;
-      case 'calendar':        return <SavingsCalendarView />;
-      case 'analytics':       return <AnalyticsView />;
+      case 'transactions': return <TransactionsView />;
+      case 'calendar': return <SavingsCalendarView />;
+      case 'analytics': return <AnalyticsView />;
       case 'purchase-planner': return <PurchasePlannerView />;
       case 'dealer-comparison': return <DealerComparisonView />;
       case 'loan-calculator': return <LoanCalculatorView />;
-      case 'checklist':       return <PurchaseChecklistView />;
-      case 'settings':        return <SettingsView />;
-      default:                return <DashboardView />;
+      case 'checklist': return <PurchaseChecklistView />;
+      case 'settings': return <SettingsView />;
+      default: return <DashboardView />;
     }
   };
 

@@ -154,31 +154,28 @@ export const TransactionsView: React.FC = () => {
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
           <button
             onClick={() => setFilterType('all')}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
-              filterType === 'all'
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${filterType === 'all'
                 ? 'bg-[#133B6B] text-white shadow-sm'
                 : 'bg-white border border-slate-200 text-slate-600 hover:border-[#133B6B]/40'
-            }`}
+              }`}
           >
             All ({transactions.length})
           </button>
           <button
             onClick={() => setFilterType('deposit')}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
-              filterType === 'deposit'
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${filterType === 'deposit'
                 ? 'bg-[#133B6B] text-white shadow-sm'
                 : 'bg-white border border-slate-200 text-slate-600 hover:border-[#133B6B]/40'
-            }`}
+              }`}
           >
             Deposits (+)
           </button>
           <button
             onClick={() => setFilterType('withdrawal')}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
-              filterType === 'withdrawal'
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${filterType === 'withdrawal'
                 ? 'bg-[#D93829] text-white shadow-sm'
                 : 'bg-white border border-slate-200 text-slate-600 hover:border-[#D93829]/40'
-            }`}
+              }`}
           >
             Expenses (-)
           </button>
@@ -208,11 +205,10 @@ export const TransactionsView: React.FC = () => {
                 className="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3 transition-all active:scale-[0.99] tap-highlight shadow-card"
               >
                 <div
-                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                    isDeposit
+                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${isDeposit
                       ? 'bg-[#EDF2F9] text-[#133B6B] border border-[#133B6B]/15'
                       : 'bg-[#FFF1EF] text-[#D93829] border border-[#D93829]/15'
-                  }`}
+                    }`}
                 >
                   {isDeposit ? (
                     <ArrowDownLeft className="w-5 h-5 stroke-[2.5]" />
@@ -238,9 +234,8 @@ export const TransactionsView: React.FC = () => {
 
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <span
-                    className={`font-mono font-black text-sm ${
-                      isDeposit ? 'text-[#133B6B]' : 'text-[#D93829]'
-                    }`}
+                    className={`font-mono font-black text-sm ${isDeposit ? 'text-[#133B6B]' : 'text-[#D93829]'
+                      }`}
                   >
                     {isDeposit ? '+' : '-'}
                     {formatINR(tx.amount)}

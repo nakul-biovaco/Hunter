@@ -7,19 +7,11 @@ import type {
   SavingsScoreTip,
   Transaction,
 } from '../types';
-import { getTodayString } from './formatters';
+import { addDaysToDateString, getTodayString, parseLocalDate } from './formatters';
+import { buildDynamicMilestones } from './constants';
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
-}
-
-function addDays(dateStr: string, offsetDays: number): string {
-  const d = new Date(dateStr + 'T00:00:00');
-  d.setDate(d.getDate() + offsetDays);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
 }
 
 function ratePillar(earned: number, max: number): 'excellent' | 'good' | 'fair' | 'poor' {
@@ -58,8 +50,8 @@ export function calculateSavingsScore(
   const simDailyRequired = simTargetAchieved
     ? 0
     : metrics.daysRemaining > 0
-    ? Math.ceil(simRemaining / metrics.daysRemaining)
-    : simRemaining;
+      ? Math.ceil(simRemaining / metrics.daysRemaining)
+      : simRemaining;
   const simTodaySaved = metrics.todayActualSavings + extraDep;
   const simProgressPct = metrics.targetAmount > 0 ? Math.min(100, (simBalance / metrics.targetAmount) * 100) : 0;
 
@@ -85,7 +77,7 @@ export function calculateSavingsScore(
   const allDates = transactions.map((t) => t.transaction_date).sort();
   const startDate = allDates[0] || today;
   const msBetweenStartAndToday =
-    new Date(today + 'T00:00:00').getTime() - new Date(startDate + 'T00:00:00').getTime();
+    parseLocalDate(today).getTime() - parseLocalDate(startDate).getTime();
   const daysElapsed = Math.max(1, Math.round(msBetweenStartAndToday / 86_400_000) + 1);
 
   // Recent 14-day & 30-day windows
@@ -94,7 +86,7 @@ export function calculateSavingsScore(
   let activeDaysLast30 = 0;
 
   for (let i = 0; i < 30; i++) {
-    const dStr = addDays(today, -i);
+    const dStr = addDaysToDateString(today, -i);
     const dayAmt = depositByDate.get(dStr) || 0;
     if (dayAmt > 0) {
       activeDaysLast30++;
@@ -106,10 +98,10 @@ export function calculateSavingsScore(
   // Streak calculation (allow today to still be in progress without breaking yesterday's streak)
   let streakDays = 0;
   const hasTodayDeposit = (depositByDate.get(today) || 0) > 0;
-  let cursor = hasTodayDeposit ? today : addDays(today, -1);
+  let cursor = hasTodayDeposit ? today : addDaysToDateString(today, -1);
   while ((depositByDate.get(cursor) || 0) > 0) {
     streakDays++;
-    cursor = addDays(cursor, -1);
+    cursor = addDaysToDateString(cursor, -1);
     if (streakDays > 365) break;
   }
 
@@ -121,7 +113,7 @@ export function calculateSavingsScore(
     if (i === 0) {
       currentRun = 1;
     } else {
-      const prevPlus1 = addDays(sortedDepositDates[i - 1], 1);
+      const prevPlus1 = addDaysToDateString(sortedDepositDates[i - 1], 1);
       if (sortedDepositDates[i] === prevPlus1) {
         currentRun++;
       } else {
@@ -173,10 +165,9 @@ export function calculateSavingsScore(
   // PILLAR 3: Capital Build & Milestone Progress (20% = 120 pts)
   // ------------------------------------------------------------------
   const progressComponent = clamp(simProgressPct / 100, 0, 1) * 95;
-  const milestonesCleared = [10000, 25000, 50000, 75000, 100000, 115000, 130000].filter(
-    (m) => simBalance >= m
-  ).length;
-  const milestoneBonus = (milestonesCleared / 7) * 25;
+  const dynamicMilestones = buildDynamicMilestones(metrics.targetAmount || goal.target_amount, goal.bike_colour);
+  const milestonesCleared = dynamicMilestones.filter((m) => simBalance >= m.amount).length;
+  const milestoneBonus = dynamicMilestones.length > 0 ? (milestonesCleared / dynamicMilestones.length) * 25 : 0;
   const progressPoints = Math.round(clamp(progressComponent + milestoneBonus, 10, 120));
 
   // ------------------------------------------------------------------
@@ -267,7 +258,7 @@ export function calculateSavingsScore(
       weightPct: 20,
       earned: progressPoints,
       maxPoints: 120,
-      statusText: `${milestonesCleared}/7 Milestones`,
+      statusText: `${milestonesCleared}/${dynamicMilestones.length} Milestones`,
       rating: ratePillar(progressPoints, 120),
     },
     {

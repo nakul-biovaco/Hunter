@@ -17,7 +17,7 @@ import { DaySavingsSummary, Transaction } from '../../types';
 import { TransactionFormModal } from '../transactions/TransactionFormModal';
 
 export const SavingsCalendarView: React.FC = () => {
-  const { transactions, metrics } = useHunter();
+  const { transactions, metrics, goal } = useHunter();
   const todayStr = getTodayString();
 
   const [currentDate, setCurrentDate] = useState(() => new Date());
@@ -62,7 +62,7 @@ export const SavingsCalendarView: React.FC = () => {
       days.push(null);
     }
 
-    const dailyTarget = metrics.dailyRequiredSavings || 450;
+    const dailyTarget = metrics.targetAchieved ? 0 : metrics.dailyRequiredSavings;
 
     for (let day = 1; day <= daysInMonth; day++) {
       const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -81,7 +81,7 @@ export const SavingsCalendarView: React.FC = () => {
 
       if (dateStr > todayStr) {
         status = 'future';
-      } else if (netSavings >= dailyTarget) {
+      } else if (dailyTarget > 0 ? netSavings >= dailyTarget : netSavings > 0) {
         status = 'achieved';
       } else if (netSavings > 0) {
         status = 'partial';
@@ -152,7 +152,9 @@ export const SavingsCalendarView: React.FC = () => {
       >
         <div className="px-5 py-4 flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">{monthName}</p>
+            <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">
+              {monthName} · Goal {formatDate(goal.target_date, 'medium')}
+            </p>
             <p className="text-2xl font-black font-mono text-[#FFC700] mt-0.5">
               {formatINR(monthSummary.netTotal)}
             </p>
@@ -210,12 +212,16 @@ export const SavingsCalendarView: React.FC = () => {
             }
 
             const isToday = dayItem.date === todayStr;
+            const isTargetDay = dayItem.date === goal.target_date;
             const dayNum = parseInt(dayItem.date.split('-')[2], 10);
 
             let bgClass = 'bg-slate-50 border-slate-200/80 text-slate-700';
             let dotColor = 'bg-transparent';
 
-            if (dayItem.status === 'achieved') {
+            if (isTargetDay && !isToday) {
+              bgClass = 'bg-[#FFF8DB] border-[#FFC700] text-[#133B6B] font-black';
+              dotColor = 'bg-[#FFC700]';
+            } else if (dayItem.status === 'achieved') {
               bgClass = 'bg-emerald-50 border-emerald-300 text-emerald-950 font-bold';
               dotColor = 'bg-emerald-600';
             } else if (dayItem.status === 'partial') {
@@ -234,10 +240,10 @@ export const SavingsCalendarView: React.FC = () => {
                 key={dayItem.date}
                 onClick={() => setSelectedDay(dayItem)}
                 className={`h-12 rounded-2xl border flex flex-col items-center justify-center relative transition-transform active:scale-90 tap-highlight ${bgClass} ${
-                  isToday ? 'ring-2 ring-emerald-600 ring-offset-1' : ''
+                  isToday ? 'ring-2 ring-[#133B6B] ring-offset-1' : isTargetDay ? 'ring-2 ring-[#FFC700] ring-offset-1' : ''
                 }`}
               >
-                <span className={`text-xs font-bold font-mono ${isToday ? 'text-emerald-700' : ''}`}>
+                <span className={`text-xs font-bold font-mono ${isToday ? 'text-[#133B6B]' : ''}`}>
                   {dayNum}
                 </span>
                 <span className={`w-1.5 h-1.5 rounded-full mt-1 ${dotColor}`} />
@@ -258,11 +264,16 @@ export const SavingsCalendarView: React.FC = () => {
           <div className="relative w-full max-w-md bg-white border border-slate-200 rounded-t-3xl sm:rounded-2xl shadow-sheet p-5 z-10 space-y-4 animate-slide-up pb-safe">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 flex-wrap">
                   <span>{formatDate(selectedDay.date, 'long')}</span>
                   {selectedDay.date === todayStr && (
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                       Today
+                    </span>
+                  )}
+                  {selectedDay.date === goal.target_date && (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFC700] text-[#133B6B]">
+                      Target Date
                     </span>
                   )}
                 </h3>
@@ -289,13 +300,12 @@ export const SavingsCalendarView: React.FC = () => {
               <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
                 <p className="text-[10px] text-slate-500 uppercase tracking-wide">Net Saved</p>
                 <p
-                  className={`font-mono font-black text-sm mt-0.5 ${
-                    selectedDay.netSavings >= selectedDay.plannedAmount
+                  className={`font-mono font-black text-sm mt-0.5 ${selectedDay.netSavings >= selectedDay.plannedAmount
                       ? 'text-emerald-700'
                       : selectedDay.netSavings > 0
-                      ? 'text-amber-700'
-                      : 'text-rose-600'
-                  }`}
+                        ? 'text-amber-700'
+                        : 'text-rose-600'
+                    }`}
                 >
                   {selectedDay.netSavings >= 0 ? '+' : ''}
                   {formatINR(selectedDay.netSavings)}
@@ -333,11 +343,10 @@ export const SavingsCalendarView: React.FC = () => {
                     >
                       <div className="flex items-center gap-2.5">
                         <div
-                          className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
-                            tx.transaction_type === 'deposit'
+                          className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${tx.transaction_type === 'deposit'
                               ? 'bg-emerald-100 text-emerald-700'
                               : 'bg-rose-100 text-rose-600'
-                          }`}
+                            }`}
                         >
                           {tx.transaction_type === 'deposit' ? (
                             <ArrowDownLeft className="w-3.5 h-3.5" />
@@ -351,9 +360,8 @@ export const SavingsCalendarView: React.FC = () => {
                         </div>
                       </div>
                       <span
-                        className={`font-mono font-bold text-xs ${
-                          tx.transaction_type === 'deposit' ? 'text-emerald-700' : 'text-rose-600'
-                        }`}
+                        className={`font-mono font-bold text-xs ${tx.transaction_type === 'deposit' ? 'text-emerald-700' : 'text-rose-600'
+                          }`}
                       >
                         {tx.transaction_type === 'deposit' ? '+' : '-'}
                         {formatINR(tx.amount)}

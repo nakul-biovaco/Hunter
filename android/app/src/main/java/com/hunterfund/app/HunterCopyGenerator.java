@@ -187,7 +187,23 @@ public final class HunterCopyGenerator {
             needed = planned;
         }
 
-        return buildCopy(state.voiceLanguage, needed, planned, actual, remaining, days);
+        return buildCopy(state.voiceLanguage, needed, planned, actual, remaining, days, state.targetDate);
+    }
+
+    public static String formatTargetDateShort(String targetDate) {
+        if (targetDate == null || targetDate.trim().isEmpty()) {
+            return "target date";
+        }
+        try {
+            SimpleDateFormat inFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            inFmt.setLenient(false);
+            Date d = inFmt.parse(targetDate.trim());
+            if (d == null) return targetDate;
+            SimpleDateFormat outFmt = new SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH);
+            return outFmt.format(d);
+        } catch (ParseException e) {
+            return targetDate;
+        }
     }
 
     public static LiveCopy buildCopy(
@@ -196,9 +212,11 @@ public final class HunterCopyGenerator {
         long planned,
         long actual,
         long remaining,
-        long days
+        long days,
+        String targetDate
     ) {
         String lang = voiceLanguage != null ? voiceLanguage.toLowerCase(Locale.US) : "hinglish";
+        String targetLabel = formatTargetDateShort(targetDate);
         LiveCopy copy = new LiveCopy();
         copy.needed = needed;
         copy.planned = planned;
@@ -254,7 +272,7 @@ public final class HunterCopyGenerator {
                     copy.speechText = "Congratulations Leena Mundhada! You have achieved your complete savings goal for the Royal Enfield Hunter 350.";
                 } else if (actual > 0) {
                     copy.title = "Leena, ₹" + neededStr + " More Needed Today — Hunter 350";
-                    copy.body = "Hello Leena Mundhada! You saved ₹" + actualStr + " of ₹" + plannedStr + " today. ₹" + remainingStr + " left for Hunter 350 (" + days + "d left to 10 Jan 2027).";
+                    copy.body = "Hello Leena Mundhada! You saved ₹" + actualStr + " of ₹" + plannedStr + " today. ₹" + remainingStr + " left for Hunter 350 (" + days + "d left to " + targetLabel + ").";
                     copy.speechText = "Hello Leena Mundhada! Hunter Fund alert. You have saved " + actual + " rupees today. You need " + needed + " more rupees to hit your daily goal of " + planned + " rupees. Total remaining for your Hunter 350 is " + remaining + " rupees.";
                 } else {
                     copy.title = "Leena, ₹" + neededStr + " Deposit Required Today — Hunter 350";

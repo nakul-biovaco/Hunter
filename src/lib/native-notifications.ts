@@ -6,7 +6,9 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { HunterAlarm, BackgroundStatus, ReminderSyncPayload } from './hunter-alarm-plugin';
-import { getTodayString } from './formatters';
+import { formatDate, getTodayString } from './formatters';
+import { calculateDaysRemaining } from './calculations';
+import { APP_CONFIG } from './constants';
 
 const HOURLY_REMINDER_BASE_ID = 1000;
 export const NOTIFICATION_CHANNEL_ID = 'hunter_alarm_fallback_v5';
@@ -133,8 +135,11 @@ export function generateSmartNotificationCopy(data: SmartNotificationData) {
   const needed = Math.max(0, Math.round(data.neededToday));
   const planned = Math.max(0, Math.round(data.todayPlannedSavings));
   const actual = Math.max(0, Math.round(data.todayActualSavings));
-  const remaining = Math.max(0, Math.round(data.remainingAmount ?? 78000));
-  const days = Math.max(0, Math.round(data.daysRemaining ?? 61));
+  const effectiveTargetDate = data.targetDate || APP_CONFIG.defaultTargetDate;
+  const formattedTargetDate = formatDate(effectiveTargetDate, 'medium');
+  const computedDays = Math.max(0, calculateDaysRemaining(effectiveTargetDate));
+  const remaining = Math.max(0, Math.round(data.remainingAmount ?? 0));
+  const days = Math.max(0, Math.round(data.daysRemaining ?? computedDays));
   const lang = data.language || 'hinglish';
 
   let title = '';
@@ -185,7 +190,7 @@ export function generateSmartNotificationCopy(data: SmartNotificationData) {
         speechText = `Congratulations Leena Mundhada! You have achieved your complete savings goal for the Royal Enfield Hunter 350.`;
       } else if (actual > 0) {
         title = `Leena, ₹${needed.toLocaleString('en-IN')} More Needed Today — Hunter 350`;
-        body = `Hello Leena Mundhada! You saved ₹${actual.toLocaleString('en-IN')} of ₹${planned.toLocaleString('en-IN')} today. ₹${remaining.toLocaleString('en-IN')} left for Hunter 350 (${days}d left to 10 Jan 2027).`;
+        body = `Hello Leena Mundhada! You saved ₹${actual.toLocaleString('en-IN')} of ₹${planned.toLocaleString('en-IN')} today. ₹${remaining.toLocaleString('en-IN')} left for Hunter 350 (${days}d left to ${formattedTargetDate}).`;
         speechText = `Hello Leena Mundhada! Hunter Fund alert. You have saved ${actual} rupees today. You need ${needed} more rupees to hit your daily goal of ${planned} rupees. Total remaining for your Hunter 350 is ${remaining} rupees.`;
       } else {
         title = `Leena, ₹${needed.toLocaleString('en-IN')} Deposit Required Today — Hunter 350`;
@@ -303,21 +308,23 @@ function buildSyncPayload(
     quietHoursEnd?: number;
   }
 ): ReminderSyncPayload {
+  const targetDate = options.targetDate || APP_CONFIG.defaultTargetDate;
+  const computedDays = Math.max(0, calculateDaysRemaining(targetDate));
   return {
     enabled: options.enabled,
     quietHoursEnabled: options.quietHoursEnabled,
     quietStartHour: options.quietHoursStart ?? 23,
     quietEndHour: options.quietHoursEnd ?? 8,
     voiceLanguage: options.language || 'hinglish',
-    targetAmount: Math.round(options.targetAmount ?? 130000),
-    currentBalance: Math.round(options.currentBalance ?? 52000),
-    remainingAmount: Math.round(options.remainingAmount ?? 78000),
-    targetDate: options.targetDate || '2027-01-10',
+    targetAmount: Math.round(options.targetAmount ?? APP_CONFIG.defaultTargetAmount),
+    currentBalance: Math.round(options.currentBalance ?? 0),
+    remainingAmount: Math.round(options.remainingAmount ?? 0),
+    targetDate,
     syncedDate: getTodayString(),
     todayActualSavings: Math.round(options.todayActualSavings),
     todayPlannedSavings: Math.round(options.todayPlannedSavings),
-    daysRemaining: Math.round(options.daysRemaining ?? 61),
-    bikeModel: options.bikeModel || 'Royal Enfield Hunter 350',
+    daysRemaining: Math.round(options.daysRemaining ?? computedDays),
+    bikeModel: options.bikeModel || APP_CONFIG.bikeModel,
   };
 }
 
@@ -550,10 +557,11 @@ export async function sendNativeMilestoneNotification(
 /**
  * Send daily reminder notification (native)
  */
-export async function sendNativeDailyReminder(dailyTarget: number): Promise<boolean> {
+export async function sendNativeDailyReminder(dailyTarget: number, targetDate?: string): Promise<boolean> {
+  const dateLabel = targetDate ? formatDate(targetDate, 'medium') : formatDate(APP_CONFIG.defaultTargetDate, 'medium');
   return sendNativeNotification({
     title: 'Daily Savings Reminder — Hunter 350',
-    body: `Leena Mundhada ji, today's target is ₹${dailyTarget.toLocaleString('en-IN')}. Record your deposit to stay on schedule for 10 January 2027.`,
+    body: `Leena Mundhada ji, today's target is ₹${dailyTarget.toLocaleString('en-IN')}. Record your deposit to stay on schedule for ${dateLabel}.`,
     speechText: `हेलो लीना मूंधड़ा जी! आज का बचत लक्ष्य ${dailyTarget} रुपये है।`,
     ttsLang: 'hi-IN',
     playAlarm: true,

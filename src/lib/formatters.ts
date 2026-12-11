@@ -38,9 +38,37 @@ export function formatINR(
   return formatter.format(amount);
 }
 
+export function parseLocalDate(dateInput: string | Date): Date {
+  if (dateInput instanceof Date) {
+    return new Date(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate());
+  }
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateInput).trim());
+  if (isoMatch) {
+    return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+  }
+  const parsed = new Date(dateInput);
+  return isNaN(parsed.getTime())
+    ? new Date(NaN)
+    : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+}
+
+export function toLocalDateString(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function addDaysToDateString(dateStr: string, offsetDays: number): string {
+  const d = parseLocalDate(dateStr);
+  if (isNaN(d.getTime())) return getTodayString();
+  d.setDate(d.getDate() + offsetDays);
+  return toLocalDateString(d);
+}
+
 export function formatDate(dateString: string | Date, formatType: 'short' | 'medium' | 'long' = 'medium'): string {
   if (!dateString) return '';
-  const d = typeof dateString === 'string' ? new Date(dateString) : dateString;
+  const d = parseLocalDate(dateString);
   if (isNaN(d.getTime())) return String(dateString);
 
   if (formatType === 'short') {
@@ -72,10 +100,6 @@ export function formatPercent(value: number, decimals: number = 1): string {
 }
 
 export function getTodayString(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return toLocalDateString(new Date());
 }
 

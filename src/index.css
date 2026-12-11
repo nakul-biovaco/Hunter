@@ -7,7 +7,8 @@
     color-scheme: light;
   }
 
-  html, body {
+  html,
+  body {
     background-color: #F6F7FA;
     color: #102A4C;
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif;
@@ -18,10 +19,23 @@
   }
 
   /* Slim scrollbar */
-  ::-webkit-scrollbar { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #C4CEDD; border-radius: 9999px; }
-  ::-webkit-scrollbar-thumb:hover { background: #133B6B; }
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #C4CEDD;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #133B6B;
+  }
 
   /* Remove number input spinners */
   input[type=number]::-webkit-inner-spin-button,
@@ -29,7 +43,10 @@
     -webkit-appearance: none;
     margin: 0;
   }
-  input[type=number] { -moz-appearance: textfield; }
+
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
 
   /* Date input icon color */
   input[type=date]::-webkit-calendar-picker-indicator {
@@ -39,19 +56,39 @@
 }
 
 /* iOS Safe Area */
-.pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-.pt-safe { padding-top: max(0.5rem, env(safe-area-inset-top)); }
-.mb-safe { margin-bottom: max(1rem, env(safe-area-inset-bottom)); }
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+.mb-safe {
+  margin-bottom: max(1rem, env(safe-area-inset-bottom));
+}
 
 /* Animations */
 @keyframes slideUp {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .animate-slide-up {

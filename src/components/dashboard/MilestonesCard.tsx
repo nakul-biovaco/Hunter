@@ -35,22 +35,20 @@ export const MilestonesCard: React.FC = () => {
           return (
             <div
               key={m.amount}
-              className={`flex items-center gap-3 p-3 rounded-2xl border transition-all ${
-                m.isAchieved
+              className={`flex items-center gap-3 p-3 rounded-2xl border transition-all ${m.isAchieved
                   ? 'bg-emerald-50/60 border-emerald-200'
                   : isNext
-                  ? 'bg-slate-50 border-slate-300 shadow-sm'
-                  : 'bg-slate-50/40 border-slate-100 opacity-50'
-              }`}
+                    ? 'bg-slate-50 border-slate-300 shadow-sm'
+                    : 'bg-slate-50/40 border-slate-100 opacity-50'
+                }`}
             >
               {/* Icon */}
-              <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                m.isAchieved
+              <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${m.isAchieved
                   ? 'bg-emerald-600 text-white shadow-sm'
                   : isNext
-                  ? 'bg-white border border-emerald-300 text-emerald-700 shadow-sm'
-                  : 'bg-slate-100 text-slate-400'
-              }`}>
+                    ? 'bg-white border border-emerald-300 text-emerald-700 shadow-sm'
+                    : 'bg-slate-100 text-slate-400'
+                }`}>
                 {m.isAchieved ? (
                   <Check className="w-4 h-4 stroke-[3]" />
                 ) : isLocked ? (

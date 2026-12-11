@@ -98,39 +98,39 @@ export const SavingsScoreView: React.FC = () => {
         </div>
         <div className="h-[3px] bg-[#133B6B] w-full" />
         <div className="p-5">
-        <SavingsScoreGauge
-          score={savingsScore.score}
-          grade={savingsScore.grade}
-          accentHex={savingsScore.accentHex}
-          size="lg"
-        />
+          <SavingsScoreGauge
+            score={savingsScore.score}
+            grade={savingsScore.grade}
+            accentHex={savingsScore.accentHex}
+            size="lg"
+          />
 
-        <p className="text-xs text-center text-slate-600 font-medium mt-3 px-2">
-          {savingsScore.tagline}
-        </p>
+          <p className="text-xs text-center text-slate-600 font-medium mt-3 px-2">
+            {savingsScore.tagline}
+          </p>
 
-        {/* 3 Key SAVESCORE Summary Pills */}
-        <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100">
-          <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-2.5 text-center">
-            <p className="text-[10px] text-slate-500 font-semibold">Savings Ability</p>
-            <p className="text-xs font-black font-mono text-slate-900 mt-0.5">
-              {formatINR(savingsScore.savingsAbilityPerDay)}/d
-            </p>
+          {/* 3 Key SAVESCORE Summary Pills */}
+          <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100">
+            <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-2.5 text-center">
+              <p className="text-[10px] text-slate-500 font-semibold">Savings Ability</p>
+              <p className="text-xs font-black font-mono text-slate-900 mt-0.5">
+                {formatINR(savingsScore.savingsAbilityPerDay)}/d
+              </p>
+            </div>
+            <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-2.5 text-center">
+              <p className="text-[10px] text-slate-500 font-semibold">Active Streak</p>
+              <p className="text-xs font-black font-mono text-emerald-700 mt-0.5 flex items-center justify-center gap-1">
+                <Flame className="w-3.5 h-3.5 text-amber-500" />
+                {savingsScore.streakDays}d
+              </p>
+            </div>
+            <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-2.5 text-center">
+              <p className="text-[10px] text-slate-500 font-semibold">Liquid Cash</p>
+              <p className="text-xs font-black font-mono text-[#133B6B] mt-0.5">
+                {Math.round(savingsScore.cashLiquidityRatio * 100)}%
+              </p>
+            </div>
           </div>
-          <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-2.5 text-center">
-            <p className="text-[10px] text-slate-500 font-semibold">Active Streak</p>
-            <p className="text-xs font-black font-mono text-emerald-700 mt-0.5 flex items-center justify-center gap-1">
-              <Flame className="w-3.5 h-3.5 text-amber-500" />
-              {savingsScore.streakDays}d
-            </p>
-          </div>
-          <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-2.5 text-center">
-            <p className="text-[10px] text-slate-500 font-semibold">Liquid Cash</p>
-            <p className="text-xs font-black font-mono text-[#133B6B] mt-0.5">
-              {Math.round(savingsScore.cashLiquidityRatio * 100)}%
-            </p>
-          </div>
-        </div>
         </div>
       </div>
 
@@ -186,18 +186,18 @@ export const SavingsScoreView: React.FC = () => {
               p.rating === 'excellent'
                 ? 'bg-[#133B6B]'
                 : p.rating === 'good'
-                ? 'bg-[#FFC700]'
-                : p.rating === 'fair'
-                ? 'bg-[#E85D1A]'
-                : 'bg-[#D93829]';
+                  ? 'bg-[#FFC700]'
+                  : p.rating === 'fair'
+                    ? 'bg-[#E85D1A]'
+                    : 'bg-[#D93829]';
             const pillColor =
               p.rating === 'excellent'
                 ? 'text-[#133B6B] bg-[#EDF2F9] border-[#133B6B]/20'
                 : p.rating === 'good'
-                ? 'text-[#0E2D54] bg-[#FFF8DB] border-[#FFC700]'
-                : p.rating === 'fair'
-                ? 'text-[#E85D1A] bg-[#FFF4EC] border-[#E85D1A]/25'
-                : 'text-[#D93829] bg-[#FFF1EF] border-[#D93829]/25';
+                  ? 'text-[#0E2D54] bg-[#FFF8DB] border-[#FFC700]'
+                  : p.rating === 'fair'
+                    ? 'text-[#E85D1A] bg-[#FFF4EC] border-[#E85D1A]/25'
+                    : 'text-[#D93829] bg-[#FFF1EF] border-[#D93829]/25';
 
             return (
               <div key={p.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">

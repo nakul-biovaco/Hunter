@@ -5,7 +5,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
-import { formatINR, formatPercent } from '../../lib/formatters';
+import { formatINR, formatPercent, formatDate } from '../../lib/formatters';
 import { Button } from '../common/Button';
 import { PageHeader } from '../common/PageHeader';
 import { HunterHeroCard } from '../common/HunterHeroCard';
@@ -41,7 +41,8 @@ export const PurchasePlannerView: React.FC = () => {
   }, [exShowroom, rto, insurance, warranty, rsa, otherCharges, accessoriesTotal]);
 
   const fundingGap = Math.max(0, totalOnRoadPrice - metrics.currentBalance);
-  const downPaymentProgress = Math.min(100, (metrics.currentBalance / goal.target_amount) * 100);
+  const downPaymentProgress =
+    goal.target_amount > 0 ? Math.min(100, Math.max(0, (metrics.currentBalance / goal.target_amount) * 100)) : 0;
 
   return (
     <div className="space-y-4 pb-12 max-w-lg mx-auto">
@@ -89,7 +90,7 @@ export const PurchasePlannerView: React.FC = () => {
             </span>
           </div>
           <p className="text-xs text-white/75 mt-1">
-            Includes Ex-Showroom, RTO, Insurance & selected gear
+            Target {formatDate(goal.target_date, 'medium')} · {metrics.daysRemaining}d left · Ex-Showroom, RTO & gear
           </p>
 
           <div className="mt-4">
@@ -197,19 +198,17 @@ export const PurchasePlannerView: React.FC = () => {
             <div
               key={acc.id}
               onClick={() => toggleAccessory(acc.id)}
-              className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between tap-highlight ${
-                acc.selected
+              className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between tap-highlight ${acc.selected
                   ? 'bg-emerald-50/60 border-emerald-300'
                   : 'bg-slate-50 border-slate-200/80 hover:border-slate-300'
-              }`}
+                }`}
             >
               <div className="flex items-center gap-2.5">
                 <div
-                  className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors ${
-                    acc.selected
+                  className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors ${acc.selected
                       ? 'bg-emerald-600 border-emerald-600 text-white'
                       : 'border-slate-300'
-                  }`}
+                    }`}
                 >
                   {acc.selected && <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" />}
                 </div>

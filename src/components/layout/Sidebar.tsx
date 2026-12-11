@@ -90,17 +90,15 @@ export const Sidebar: React.FC = () => {
             <button
               key={item.id}
               onClick={() => setActivePage(item.id)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all tap-highlight ${
-                isActive
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all tap-highlight ${isActive
                   ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
-              }`}
+                }`}
             >
               <div className="flex items-center gap-3">
                 <Icon
-                  className={`w-4 h-4 ${
-                    isActive ? 'text-emerald-700' : 'text-slate-400'
-                  }`}
+                  className={`w-4 h-4 ${isActive ? 'text-emerald-700' : 'text-slate-400'
+                    }`}
                 />
                 <span className="truncate">{item.label}</span>
               </div>

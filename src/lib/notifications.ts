@@ -443,12 +443,17 @@ export async function scheduleBackgroundHourlyTest({
   };
 }
 
-export async function scheduleBackgroundNotification(delaySeconds: number = 6): Promise<NotificationResult> {
+export async function scheduleBackgroundNotification(
+  delaySeconds: number = 6,
+  dailyTarget: number = 0,
+  targetDate?: string
+): Promise<NotificationResult> {
   return scheduleBackgroundHourlyTest({
     delaySeconds,
-    neededToday: 1071,
-    todayPlannedSavings: 1071,
+    neededToday: dailyTarget,
+    todayPlannedSavings: dailyTarget,
     todayActualSavings: 0,
+    targetDate,
   });
 }
 
@@ -479,14 +484,15 @@ export async function sendMilestoneNotification(
   });
 }
 
-export async function sendDailyReminderNotification(dailyTarget: number): Promise<NotificationResult> {
+export async function sendDailyReminderNotification(dailyTarget: number, targetDate?: string): Promise<NotificationResult> {
   if (isNativePlatform()) {
-    const success = await sendNativeDailyReminder(dailyTarget);
+    const success = await sendNativeDailyReminder(dailyTarget, targetDate);
     return { success, permission: 'granted', message: success ? 'Daily reminder sent.' : 'Failed.' };
   }
+  const dateLabel = targetDate || 'your target date';
   return sendNotification({
     title: 'Daily Savings Reminder — Hunter 350',
-    body: `Today's target: ₹${dailyTarget.toLocaleString('en-IN')}. Record your deposit to stay on schedule for 10 January 2027.`,
+    body: `Today's target: ₹${dailyTarget.toLocaleString('en-IN')}. Record your deposit to stay on schedule for ${dateLabel}.`,
     tag: 'daily-reminder',
   });
 }

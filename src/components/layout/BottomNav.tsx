@@ -79,15 +79,13 @@ export const BottomNav: React.FC = () => {
                         setActivePage(item.id);
                         setIsMoreOpen(false);
                       }}
-                      className={`flex items-center gap-3.5 p-3.5 rounded-2xl text-left transition-all tap-highlight ${
-                        isActive
+                      className={`flex items-center gap-3.5 p-3.5 rounded-2xl text-left transition-all tap-highlight ${isActive
                           ? 'bg-emerald-50 border border-emerald-300'
                           : 'bg-slate-50 border border-slate-200/80 hover:border-slate-300'
-                      }`}
+                        }`}
                     >
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                        isActive ? 'bg-emerald-600 text-white' : 'bg-white text-emerald-700 shadow-sm border border-slate-100'
-                      }`}>
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isActive ? 'bg-emerald-600 text-white' : 'bg-white text-emerald-700 shadow-sm border border-slate-100'
+                        }`}>
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="flex-1 min-w-0">

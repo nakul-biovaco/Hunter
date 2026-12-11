@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
   Download,
@@ -23,11 +23,15 @@ import { Button } from '../common/Button';
 import { PageHeader } from '../common/PageHeader';
 import { HunterHeroCard } from '../common/HunterHeroCard';
 import { GoalType } from '../../types';
-import { formatINR } from '../../lib/formatters';
+import { addDaysToDateString, formatDate, formatINR, getTodayString } from '../../lib/formatters';
+import { calculateMetrics } from '../../lib/calculations';
+import { APP_CONFIG } from '../../lib/constants';
 
 export const SettingsView: React.FC = () => {
   const {
     goal,
+    transactions,
+    bookEntries,
     updateGoal,
     metrics,
     exportTransactionsCSV,
@@ -67,14 +71,43 @@ export const SettingsView: React.FC = () => {
   const [copiedSql, setCopiedSql] = useState(false);
   const [notificationStatusMsg, setNotificationStatusMsg] = useState<string>('');
 
+  // Keep local form synchronized whenever goal changes externally (e.g., QuickGoalModal / Vault Restore)
+  useEffect(() => {
+    setTargetAmount(String(goal.target_amount));
+    setTargetDate(goal.target_date);
+    setGoalType(goal.goal_type);
+    setOpeningBalance(String(goal.opening_balance));
+    setBikeModel(goal.bike_model);
+    setBikeVariant(goal.bike_variant);
+    setBikeColour(goal.bike_colour);
+  }, [goal]);
+
+  const todayStr = getTodayString();
+
+  // Live preview of goal recalculations while editing target date / amount / opening balance
+  const livePreview = useMemo(() => {
+    return calculateMetrics(
+      {
+        ...goal,
+        target_amount: Math.max(0, parseFloat(targetAmount) || 0),
+        target_date: targetDate || goal.target_date,
+        goal_type: goalType,
+        opening_balance: Math.max(0, parseFloat(openingBalance) || 0),
+      },
+      transactions,
+      todayStr,
+      bookEntries
+    );
+  }, [goal, targetAmount, targetDate, goalType, openingBalance, transactions, todayStr, bookEntries]);
+
   const isNative = Capacitor.isNativePlatform();
   const currentPermission = isNative
     ? backgroundStatus?.notificationsEnabled === false
       ? 'denied'
       : 'granted'
     : typeof window !== 'undefined' && 'Notification' in window
-    ? Notification.permission
-    : 'unsupported';
+      ? Notification.permission
+      : 'unsupported';
 
   useEffect(() => {
     if (isNative) {
@@ -85,10 +118,10 @@ export const SettingsView: React.FC = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     await updateGoal({
-      target_amount: parseFloat(targetAmount) || 130000,
+      target_amount: Math.max(1000, parseFloat(targetAmount) || APP_CONFIG.defaultTargetAmount),
       target_date: targetDate,
       goal_type: goalType,
-      opening_balance: parseFloat(openingBalance) || 0,
+      opening_balance: Math.max(0, parseFloat(openingBalance) || 0),
       bike_model: bikeModel,
       bike_variant: bikeVariant,
       bike_colour: bikeColour,
@@ -319,7 +352,9 @@ CREATE POLICY "Users can view/modify own book repayments" ON public.book_repayme
           </div>
           <div className="text-right shrink-0">
             <p className="text-xl font-black font-mono text-[#FFC700]">{formatINR(goal.target_amount)}</p>
-            <p className="text-[10px] text-white/75">Target · {goal.target_date}</p>
+            <p className="text-[10px] text-white/75">
+              Target · {formatDate(goal.target_date, 'medium')} ({metrics.daysRemaining}d)
+            </p>
           </div>
         </div>
       </HunterHeroCard>
@@ -337,29 +372,56 @@ CREATE POLICY "Users can view/modify own book repayments" ON public.book_repayme
             </div>
           </div>
 
-          <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-              Target Amount (₹) *
-            </label>
-            <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-emerald-700 font-bold text-base">
-                ₹
-              </span>
-              <input
-                type="number"
-                step="any"
-                required
-                value={targetAmount}
-                onChange={(e) => setTargetAmount(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-8 pr-4 py-3 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600 transition-all shadow-sm"
-              />
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                Target Amount (₹) *
+              </label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-emerald-700 font-bold text-base">
+                  ₹
+                </span>
+                <input
+                  type="number"
+                  min={1000}
+                  step="any"
+                  required
+                  value={targetAmount}
+                  onChange={(e) => setTargetAmount(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-8 pr-3 py-3 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600 transition-all shadow-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                Opening Balance (₹)
+              </label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-emerald-700 font-bold text-base">
+                  ₹
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  step="any"
+                  value={openingBalance}
+                  onChange={(e) => setOpeningBalance(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-8 pr-3 py-3 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600 transition-all shadow-sm"
+                />
+              </div>
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-              Target Date *
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                Target Date *
+              </label>
+              <span className="text-[11px] font-bold text-[#133B6B]">
+                {formatDate(targetDate, 'medium')} ({livePreview.daysRemaining}d left)
+              </span>
+            </div>
             <input
               type="date"
               required
@@ -367,6 +429,46 @@ CREATE POLICY "Users can view/modify own book repayments" ON public.book_repayme
               onChange={(e) => setTargetDate(e.target.value)}
               className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600 transition-all shadow-sm"
             />
+            <div className="grid grid-cols-4 gap-1.5 mt-2">
+              {[15, 30, 60, 90].map((d) => {
+                const preset = addDaysToDateString(todayStr, d);
+                const active = targetDate === preset;
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setTargetDate(preset)}
+                    className={`py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
+                      active
+                        ? 'bg-[#133B6B] text-[#FFC700] border-[#133B6B]'
+                        : 'bg-[#F6F7FA] text-[#102A4C] border-slate-200 hover:border-[#133B6B]/40'
+                    }`}
+                  >
+                    +{d} Days
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Real-time Target Impact Preview */}
+          <div className="p-3 rounded-2xl bg-[#EDF2F9] border border-[#133B6B]/20 grid grid-cols-3 gap-2 text-center">
+            <div>
+              <p className="text-[10px] font-semibold text-slate-500">Days Left</p>
+              <p className="text-xs font-black font-mono text-[#133B6B] mt-0.5">{livePreview.daysRemaining}d</p>
+            </div>
+            <div>
+              <p className="text-[10px] font-semibold text-slate-500">Daily Goal</p>
+              <p className="text-xs font-black font-mono text-[#133B6B] mt-0.5">
+                {formatINR(livePreview.dailyRequiredSavings)}/d
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] font-semibold text-slate-500">Remaining</p>
+              <p className="text-xs font-black font-mono text-[#102A4C] mt-0.5">
+                {formatINR(livePreview.remainingAmount)}
+              </p>
+            </div>
           </div>
 
           <div>
@@ -377,22 +479,20 @@ CREATE POLICY "Users can view/modify own book repayments" ON public.book_repayme
               <button
                 type="button"
                 onClick={() => setGoalType('down_payment')}
-                className={`py-2 rounded-xl text-xs font-bold transition-all tap-highlight ${
-                  goalType === 'down_payment'
+                className={`py-2 rounded-xl text-xs font-bold transition-all tap-highlight ${goalType === 'down_payment'
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 Down Payment
               </button>
               <button
                 type="button"
                 onClick={() => setGoalType('total_cash')}
-                className={`py-2 rounded-xl text-xs font-bold transition-all tap-highlight ${
-                  goalType === 'total_cash'
+                className={`py-2 rounded-xl text-xs font-bold transition-all tap-highlight ${goalType === 'total_cash'
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 Full Cash
               </button>
@@ -472,11 +572,10 @@ CREATE POLICY "Users can view/modify own book repayments" ON public.book_repayme
           const needed = Math.max(0, metrics.todayPlannedSavings - metrics.todayActualSavings);
           const isMet = needed <= 0 && metrics.todayPlannedSavings > 0;
           return (
-            <div className={`p-3 rounded-2xl border ${
-              isMet
+            <div className={`p-3 rounded-2xl border ${isMet
                 ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900'
                 : 'bg-amber-50/80 border-amber-200 text-amber-900'
-            }`}>
+              }`}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider">
                   {isMet ? 'Target Completed for Today' : 'Deposit Pending for Today'}
@@ -526,9 +625,8 @@ CREATE POLICY "Users can view/modify own book repayments" ON public.book_repayme
             <button
               type="button"
               onClick={() => setHourlyRemindersEnabled(!hourlyRemindersEnabled)}
-              className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors ${
-                hourlyRemindersEnabled ? 'bg-emerald-600 justify-end' : 'bg-slate-300 justify-start'
-              }`}
+              className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors ${hourlyRemindersEnabled ? 'bg-emerald-600 justify-end' : 'bg-slate-300 justify-start'
+                }`}
             >
               <span className="bg-white w-4 h-4 rounded-full shadow-md transform transition" />
             </button>
@@ -546,9 +644,8 @@ CREATE POLICY "Users can view/modify own book repayments" ON public.book_repayme
             <button
               type="button"
               onClick={() => setQuietHoursEnabled(!quietHoursEnabled)}
-              className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors ${
-                quietHoursEnabled ? 'bg-emerald-600 justify-end' : 'bg-slate-300 justify-start'
-              }`}
+              className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors ${quietHoursEnabled ? 'bg-emerald-600 justify-end' : 'bg-slate-300 justify-start'
+                }`}
             >
               <span className="bg-white w-4 h-4 rounded-full shadow-md transform transition" />
             </button>
@@ -583,11 +680,10 @@ CREATE POLICY "Users can view/modify own book repayments" ON public.book_repayme
                   key={opt.id}
                   type="button"
                   onClick={() => setVoiceLanguage(opt.id as any)}
-                  className={`p-2.5 rounded-xl text-left border transition-all ${
-                    voiceLanguage === opt.id
+                  className={`p-2.5 rounded-xl text-left border transition-all ${voiceLanguage === opt.id
                       ? 'border-emerald-600 bg-emerald-50 text-emerald-950 font-bold shadow-sm ring-1 ring-emerald-500'
                       : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
-                  }`}
+                    }`}
                 >
                   <p className="text-xs font-bold">{opt.label}</p>
                   <p className="text-[10px] text-slate-500 truncate">{opt.desc}</p>

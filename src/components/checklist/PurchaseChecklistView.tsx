@@ -15,7 +15,7 @@ import { HunterHeroCard } from '../common/HunterHeroCard';
 import { ChecklistItem, ChecklistStatus } from '../../types';
 
 export const PurchaseChecklistView: React.FC = () => {
-  const { checklist, updateChecklistItem, addChecklistItem, deleteChecklistItem } = useHunter();
+  const { checklist, goal, metrics, updateChecklistItem, addChecklistItem, deleteChecklistItem } = useHunter();
 
   const [activeFilter, setActiveFilter] = useState<'all' | ChecklistStatus>('all');
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -103,7 +103,9 @@ export const PurchaseChecklistView: React.FC = () => {
         <div className="px-5 pt-4 pb-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">Delivery Readiness</p>
+              <p className="text-[10px] font-bold text-white/75 uppercase tracking-wider">
+                Delivery Readiness · Target {formatDate(goal.target_date, 'medium')} ({metrics.daysRemaining}d left)
+              </p>
               <p className="text-2xl font-black font-mono text-[#FFC700] mt-0.5">
                 {completedCount}/{checklist.length} Steps
               </p>
@@ -125,41 +127,37 @@ export const PurchaseChecklistView: React.FC = () => {
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
         <button
           onClick={() => setActiveFilter('all')}
-          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
-            activeFilter === 'all'
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${activeFilter === 'all'
               ? 'bg-[#133B6B] text-white shadow-sm'
               : 'bg-white border border-slate-200 text-slate-600 hover:border-[#133B6B]/40'
-          }`}
+            }`}
         >
           All ({checklist.length})
         </button>
         <button
           onClick={() => setActiveFilter('completed')}
-          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
-            activeFilter === 'completed'
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${activeFilter === 'completed'
               ? 'bg-[#133B6B] text-white shadow-sm'
               : 'bg-white border border-slate-200 text-slate-600 hover:border-[#133B6B]/40'
-          }`}
+            }`}
         >
           Completed ({completedCount})
         </button>
         <button
           onClick={() => setActiveFilter('in_progress')}
-          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
-            activeFilter === 'in_progress'
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${activeFilter === 'in_progress'
               ? 'bg-[#E85D1A] text-white shadow-sm'
               : 'bg-white border border-slate-200 text-slate-600 hover:border-[#E85D1A]/40'
-          }`}
+            }`}
         >
           In Progress ({inProgressCount})
         </button>
         <button
           onClick={() => setActiveFilter('pending')}
-          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${
-            activeFilter === 'pending'
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all tap-highlight ${activeFilter === 'pending'
               ? 'bg-[#D93829] text-white shadow-sm'
               : 'bg-white border border-slate-200 text-slate-600 hover:border-[#D93829]/40'
-          }`}
+            }`}
         >
           Pending ({pendingCount})
         </button>
@@ -174,24 +172,22 @@ export const PurchaseChecklistView: React.FC = () => {
           return (
             <div
               key={item.id}
-              className={`p-3.5 rounded-2xl border transition-all flex items-start gap-3 tap-highlight shadow-card ${
-                isDone
+              className={`p-3.5 rounded-2xl border transition-all flex items-start gap-3 tap-highlight shadow-card ${isDone
                   ? 'bg-emerald-50/60 border-emerald-200'
                   : isInProg
-                  ? 'bg-amber-50/60 border-amber-200'
-                  : 'bg-white border-slate-200/80'
-              }`}
+                    ? 'bg-amber-50/60 border-amber-200'
+                    : 'bg-white border-slate-200/80'
+                }`}
             >
               {/* Checkbox */}
               <button
                 onClick={() => handleStatusToggle(item)}
-                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border mt-0.5 transition-all ${
-                  isDone
+                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border mt-0.5 transition-all ${isDone
                     ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
                     : isInProg
-                    ? 'bg-amber-100 border-amber-300 text-amber-700'
-                    : 'border-slate-300 hover:border-emerald-600'
-                }`}
+                      ? 'bg-amber-100 border-amber-300 text-amber-700'
+                      : 'border-slate-300 hover:border-emerald-600'
+                  }`}
               >
                 {isDone ? (
                   <CheckCircle2 className="w-4 h-4 stroke-[3]" />

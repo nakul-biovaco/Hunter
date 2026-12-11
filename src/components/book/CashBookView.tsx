@@ -253,7 +253,7 @@ export const CashBookView: React.FC = () => {
           text: msg,
         });
         return;
-      } catch {}
+      } catch { }
     }
 
     if (entry.phone) {
@@ -267,7 +267,7 @@ export const CashBookView: React.FC = () => {
       try {
         await navigator.share({ text: msg });
         return;
-      } catch {}
+      } catch { }
     }
     await navigator.clipboard?.writeText(msg);
     setSecurityMsg(`Reminder message copied for ${entry.person_name}!`);
@@ -354,11 +354,10 @@ export const CashBookView: React.FC = () => {
           <button
             type="button"
             onClick={togglePrivacyMask}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
-              isPrivacyMasked
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${isPrivacyMasked
                 ? 'bg-[#133B6B] text-white border-[#133B6B]'
                 : 'bg-[#F6F7FA] text-[#102A4C] border-slate-200 hover:border-[#133B6B]/40'
-            }`}
+              }`}
           >
             {isPrivacyMasked ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             <span>{isPrivacyMasked ? 'Unmask' : 'Mask ₹'}</span>
@@ -486,11 +485,10 @@ export const CashBookView: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setFilterTab(tab.id as any)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                filterTab === tab.id
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${filterTab === tab.id
                   ? 'bg-emerald-600 text-white shadow-sm'
                   : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
-              }`}
+                }`}
             >
               {tab.label}
             </button>
@@ -533,21 +531,19 @@ export const CashBookView: React.FC = () => {
             return (
               <div
                 key={entry.id}
-                className={`bg-white border rounded-3xl p-4 shadow-card space-y-3 ${
-                  isOverdue ? 'border-rose-300' : 'border-slate-200/80'
-                }`}
+                className={`bg-white border rounded-3xl p-4 shadow-card space-y-3 ${isOverdue ? 'border-rose-300' : 'border-slate-200/80'
+                  }`}
               >
                 {/* Header row */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm shrink-0 ${
-                        entry.status === 'settled'
+                      className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm shrink-0 ${entry.status === 'settled'
                           ? 'bg-emerald-100 text-emerald-800'
                           : isOverdue
-                          ? 'bg-rose-100 text-rose-700'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}
+                            ? 'bg-rose-100 text-rose-700'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
                     >
                       {entry.person_name.charAt(0).toUpperCase()}
                     </div>
@@ -555,17 +551,16 @@ export const CashBookView: React.FC = () => {
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <p className="text-sm font-bold text-slate-900 truncate">{fmtName(entry.person_name)}</p>
                         <span
-                          className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                            entry.status === 'settled'
+                          className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase ${entry.status === 'settled'
                               ? 'bg-emerald-100 text-emerald-800'
                               : entry.status === 'written_off'
-                              ? 'bg-slate-200 text-slate-700'
-                              : isOverdue
-                              ? 'bg-rose-100 text-rose-700'
-                              : entry.status === 'partial'
-                              ? 'bg-blue-100 text-blue-800'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}
+                                ? 'bg-slate-200 text-slate-700'
+                                : isOverdue
+                                  ? 'bg-rose-100 text-rose-700'
+                                  : entry.status === 'partial'
+                                    ? 'bg-blue-100 text-blue-800'
+                                    : 'bg-amber-100 text-amber-800'
+                            }`}
                         >
                           {isOverdue ? 'Overdue' : entry.status.replace('_', ' ')}
                         </span>
@@ -591,9 +586,8 @@ export const CashBookView: React.FC = () => {
                   <div className="text-right shrink-0">
                     <p className="text-[10px] text-slate-400 font-semibold uppercase">Due Now</p>
                     <p
-                      className={`text-base font-black font-mono ${
-                        entry.pending_amount > 0 ? 'text-amber-700' : 'text-emerald-700'
-                      }`}
+                      className={`text-base font-black font-mono ${entry.pending_amount > 0 ? 'text-amber-700' : 'text-emerald-700'
+                        }`}
                     >
                       {fmtAmt(entry.pending_amount)}
                     </p>
@@ -619,9 +613,8 @@ export const CashBookView: React.FC = () => {
                   </div>
                   <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        entry.status === 'settled' ? 'bg-emerald-600' : 'bg-amber-500'
-                      }`}
+                      className={`h-full rounded-full transition-all duration-500 ${entry.status === 'settled' ? 'bg-emerald-600' : 'bg-amber-500'
+                        }`}
                       style={{ width: `${recPct}%` }}
                     />
                   </div>
@@ -790,11 +783,10 @@ export const CashBookView: React.FC = () => {
                   key={m}
                   type="button"
                   onClick={() => setSourceMode(m)}
-                  className={`py-2 rounded-xl text-xs font-bold border ${
-                    sourceMode === m
+                  className={`py-2 rounded-xl text-xs font-bold border ${sourceMode === m
                       ? 'bg-emerald-600 text-white border-emerald-600'
                       : 'bg-slate-50 text-slate-600 border-slate-200'
-                  }`}
+                    }`}
                 >
                   {m}
                 </button>
@@ -901,11 +893,10 @@ export const CashBookView: React.FC = () => {
                   key={m}
                   type="button"
                   onClick={() => setRecoverMode(m)}
-                  className={`py-2 rounded-xl text-xs font-bold border ${
-                    recoverMode === m
+                  className={`py-2 rounded-xl text-xs font-bold border ${recoverMode === m
                       ? 'bg-emerald-600 text-white border-emerald-600'
                       : 'bg-slate-50 text-slate-600 border-slate-200'
-                  }`}
+                    }`}
                 >
                   {m}
                 </button>

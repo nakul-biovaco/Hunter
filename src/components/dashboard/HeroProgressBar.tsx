@@ -1,18 +1,21 @@
-import React from 'react';
-import { Bike, Calendar, Wallet, BookOpen, ChevronRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Bike, Calendar, Wallet, BookOpen, ChevronRight, Pencil } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
-import { formatINR, formatPercent } from '../../lib/formatters';
+import { formatDate, formatINR, formatPercent } from '../../lib/formatters';
 import { maskCurrency } from '../../lib/security';
 import { HunterHeroCard } from '../common/HunterHeroCard';
+import { QuickGoalModal } from '../common/QuickGoalModal';
 
 export const HeroProgressBar: React.FC = () => {
   const { metrics, goal, milestones, setActivePage, isPrivacyMasked } = useHunter();
+  const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
 
   const pct = Math.min(100, Math.max(0, metrics.progressPercentage));
   const nextMilestone = milestones.find((m) => !m.isAchieved);
   const fmt = (v: number) => (isPrivacyMasked ? maskCurrency() : formatINR(v));
 
   return (
+    <>
     <HunterHeroCard
       className="shadow-elevated"
       footer={
@@ -46,10 +49,18 @@ export const HeroProgressBar: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20">
+          <button
+            type="button"
+            onClick={() => setIsGoalModalOpen(true)}
+            title="Change Target Date or Amount"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 active:scale-95 transition-all tap-highlight"
+          >
             <Calendar className="w-3 h-3 text-[#FFC700]" />
-            <span className="text-[10px] font-semibold text-white">{metrics.daysRemaining}d left</span>
-          </div>
+            <span className="text-[10px] font-semibold text-white">
+              {metrics.daysRemaining}d · {formatDate(goal.target_date, 'short')}
+            </span>
+            <Pencil className="w-2.5 h-2.5 text-[#FFC700]" />
+          </button>
         </div>
 
         {/* Main Balance Display */}
@@ -119,5 +130,11 @@ export const HeroProgressBar: React.FC = () => {
         </div>
       </div>
     </HunterHeroCard>
+
+    <QuickGoalModal
+      isOpen={isGoalModalOpen}
+      onClose={() => setIsGoalModalOpen(false)}
+    />
+    </>
   );
 };

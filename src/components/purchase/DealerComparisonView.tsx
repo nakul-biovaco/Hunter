@@ -125,11 +125,10 @@ export const DealerComparisonView: React.FC = () => {
           dealerQuotes.map((q) => (
             <div
               key={q.id}
-              className={`bg-white border rounded-3xl p-5 space-y-3 transition-all shadow-card ${
-                q.is_preferred
+              className={`bg-white border rounded-3xl p-5 space-y-3 transition-all shadow-card ${q.is_preferred
                   ? 'border-[#133B6B] ring-1 ring-[#133B6B]/25'
                   : 'border-slate-200'
-              }`}
+                }`}
             >
               <div className="flex items-start justify-between">
                 <div>
@@ -179,11 +178,10 @@ export const DealerComparisonView: React.FC = () => {
               <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                 <button
                   onClick={() => setPreferredQuote(q.id)}
-                  className={`text-xs font-bold px-3 py-1.5 rounded-xl transition-all tap-highlight ${
-                    q.is_preferred
+                  className={`text-xs font-bold px-3 py-1.5 rounded-xl transition-all tap-highlight ${q.is_preferred
                       ? 'bg-emerald-600 text-white shadow-sm'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
-                  }`}
+                    }`}
                 >
                   {q.is_preferred ? '✓ Selected Dealer' : 'Select Dealer'}
                 </button>

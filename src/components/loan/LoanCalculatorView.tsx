@@ -150,11 +150,10 @@ export const LoanCalculatorView: React.FC = () => {
                 key={months}
                 type="button"
                 onClick={() => handleUpdate({ tenure_months: months })}
-                className={`py-2.5 rounded-2xl text-xs font-mono font-bold transition-all tap-highlight ${
-                  tenure === months
+                className={`py-2.5 rounded-2xl text-xs font-mono font-bold transition-all tap-highlight ${tenure === months
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'
-                }`}
+                  }`}
               >
                 {months} Mo
               </button>

@@ -23,8 +23,9 @@ import {
   DEFAULT_CHECKLIST,
   DEFAULT_ACCESSORIES,
   DEFAULT_DEALER_QUOTES,
-  DEFAULT_MILESTONES,
+  buildDynamicMilestones,
 } from '../lib/constants';
+import { formatINR } from '../lib/formatters';
 import { calculateMetrics, calculateLoan } from '../lib/calculations';
 import { calculateSavingsScore } from '../lib/savings-score';
 import {
@@ -212,7 +213,7 @@ const initialLoanPlan: LoanPlan = {
   total_repayment: 94644,
   total_cost_of_purchase: 96144,
   lender_name: 'Two-Wheeler Easy Finance',
-  notes: 'Example plan for balance payment after ₹1,30,000 down payment',
+  notes: `Example plan for balance payment after ${formatINR(APP_CONFIG.defaultTargetAmount)} down payment`,
   created_at: new Date().toISOString(),
 };
 
@@ -221,6 +222,26 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [isSupabaseOnline, setIsSupabaseOnline] = useState(false);
   const [supabaseStatusMessage, setSupabaseStatusMessage] = useState('Checking connection...');
+  const [currentDay, setCurrentDay] = useState<string>(() => getTodayString());
+
+  // Automatically roll over today's date at midnight & on app resume/visibility
+  useEffect(() => {
+    const syncDay = () => {
+      const next = getTodayString();
+      setCurrentDay((prev) => (prev === next ? prev : next));
+    };
+    const timer = setInterval(syncDay, 60_000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncDay();
+    };
+    window.addEventListener('focus', syncDay);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', syncDay);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   // 1. Goal state
   const [goal, setGoal] = useState<SavingsGoal>(() => {
@@ -550,10 +571,10 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, []);
 
-  // Recalculate metrics (includes Cash in Hand vs Balance in Book)
+  // Recalculate metrics dynamically whenever goal, transactions, bookEntries, or calendar day changes
   const metrics = useMemo(() => {
-    return calculateMetrics(goal, transactions, undefined, bookEntries);
-  }, [goal, transactions, bookEntries]);
+    return calculateMetrics(goal, transactions, currentDay, bookEntries);
+  }, [goal, transactions, currentDay, bookEntries]);
 
   // SAVESCORE (300 - 900)
   const savingsScore = useMemo(() => {
@@ -562,7 +583,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Record daily Savings Score snapshot cleanly
   useEffect(() => {
-    const today = getTodayString();
+    const today = currentDay;
     setScoreHistory((prev) => {
       const idx = prev.findIndex((item) => item.date === today);
       if (idx >= 0) {
@@ -578,7 +599,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const testHourlyReminder = useCallback(async () => {
     const needed = Math.max(0, metrics.todayPlannedSavings - metrics.todayActualSavings);
     const neededAmount = needed > 0 ? needed : metrics.todayPlannedSavings;
-    
+
     // 1. Trigger loud alarm chime + TTS voice alert
     const result = await sendHourlyDepositReminder({
       neededToday: neededAmount,
@@ -607,7 +628,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           targetDate: goal.target_date,
           bikeModel: goal.bike_model,
           language: voiceLanguage,
-        }).catch(() => {});
+        }).catch(() => { });
       }, 1200);
     }
 
@@ -803,13 +824,19 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, []);
 
+  // Dynamic Milestones scaled automatically to current goal.target_amount & colour
+  const dynamicMilestoneDefs = useMemo(
+    () => buildDynamicMilestones(goal.target_amount, goal.bike_colour),
+    [goal.target_amount, goal.bike_colour]
+  );
+
   // Milestones calculation
   const milestones: MilestoneStatus[] = useMemo(() => {
     const sortedTx = [...transactions].sort(
       (a, b) => new Date(a.transaction_date).getTime() - new Date(b.transaction_date).getTime()
     );
 
-    return DEFAULT_MILESTONES.map((m) => {
+    return dynamicMilestoneDefs.map((m) => {
       const isAchieved = metrics.currentBalance >= m.amount;
       const progressPercent = Math.min(100, Math.max(0, (metrics.currentBalance / m.amount) * 100));
       const remainingToMilestone = Math.max(0, m.amount - metrics.currentBalance);
@@ -840,7 +867,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         remainingToMilestone,
       };
     });
-  }, [metrics.currentBalance, transactions, goal.opening_balance]);
+  }, [dynamicMilestoneDefs, metrics.currentBalance, transactions, goal.opening_balance]);
 
   // CRUD for Transactions
   const addTransaction = useCallback(
@@ -864,13 +891,13 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const nextBal =
         txData.transaction_type === 'deposit' ? prevBal + amount : prevBal - amount;
 
-      const crossedMilestone = DEFAULT_MILESTONES.find(
+      const crossedMilestone = dynamicMilestoneDefs.find(
         (m) => prevBal < m.amount && nextBal >= m.amount
       );
       if (crossedMilestone) {
         triggerCelebration();
         if (notificationsEnabled) {
-          sendMilestoneNotification(crossedMilestone.amount, voiceLanguage).catch(() => {});
+          sendMilestoneNotification(crossedMilestone.amount, voiceLanguage).catch(() => { });
         }
       }
 
@@ -891,7 +918,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       return newTx;
     },
-    [metrics.currentBalance, isSupabaseOnline, triggerCelebration, notificationsEnabled, voiceLanguage]
+    [dynamicMilestoneDefs, metrics.currentBalance, isSupabaseOnline, triggerCelebration, notificationsEnabled, voiceLanguage]
   );
 
   const editTransaction = useCallback(
@@ -927,12 +954,24 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 
   const updateGoal = useCallback(async (updates: Partial<SavingsGoal>) => {
+    const prevTargetDate = goal.target_date;
+    const nextTargetDate = updates.target_date;
+
     setGoal((prev) => ({
       ...prev,
       ...updates,
       updated_at: new Date().toISOString(),
     }));
-  }, []);
+
+    // Keep checklist items originally pinned to old target_date synchronized automatically
+    if (nextTargetDate && nextTargetDate !== prevTargetDate) {
+      setChecklist((prev) =>
+        prev.map((item) =>
+          item.due_date === prevTargetDate ? { ...item, due_date: nextTargetDate } : item
+        )
+      );
+    }
+  }, [goal.target_date]);
 
   // Checklist CRUD
   const updateChecklistItem = useCallback(async (id: string, updates: Partial<ChecklistItem>) => {
@@ -1104,13 +1143,13 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         prev.map((e) =>
           e.id === entryId
             ? {
-                ...e,
-                recovered_amount: nextRecovered,
-                pending_amount: nextPending,
-                status: nextStatus,
-                repayments: [repayment, ...e.repayments],
-                updated_at: new Date().toISOString(),
-              }
+              ...e,
+              recovered_amount: nextRecovered,
+              pending_amount: nextPending,
+              status: nextStatus,
+              repayments: [repayment, ...e.repayments],
+              updated_at: new Date().toISOString(),
+            }
             : e
         )
       );
@@ -1148,13 +1187,13 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         prev.map((e) =>
           e.id === entryId
             ? {
-                ...e,
-                principal_amount: nextPrincipal,
-                pending_amount: nextPending,
-                status: nextStatus,
-                reason: updatedReason,
-                updated_at: new Date().toISOString(),
-              }
+              ...e,
+              principal_amount: nextPrincipal,
+              pending_amount: nextPending,
+              status: nextStatus,
+              reason: updatedReason,
+              updated_at: new Date().toISOString(),
+            }
             : e
         )
       );
@@ -1185,11 +1224,11 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         prev.map((e) =>
           e.id === entryId
             ? {
-                ...e,
-                pending_amount: 0,
-                status: 'written_off',
-                updated_at: new Date().toISOString(),
-              }
+              ...e,
+              pending_amount: 0,
+              status: 'written_off',
+              updated_at: new Date().toISOString(),
+            }
             : e
         )
       );
@@ -1391,7 +1430,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     await downloadOrShareFile(
-      `Hunter_Fund_Ledger_${new Date().toISOString().split('T')[0]}.csv`,
+      `Hunter_Fund_Ledger_${getTodayString()}.csv`,
       csvContent,
       'text/csv',
       'Hunter Fund — Transaction Ledger'
@@ -1426,7 +1465,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     const csvContent = reportData.map((row) => row.join(',')).join('\n');
     await downloadOrShareFile(
-      `Hunter_Fund_Financial_Report_${new Date().toISOString().split('T')[0]}.csv`,
+      `Hunter_Fund_Financial_Report_${getTodayString()}.csv`,
       csvContent,
       'text/csv',
       'Hunter Fund — Financial Report'

@@ -1,20 +1,16 @@
 import { Transaction, SavingsGoal, CalculationMetrics, BookEntry } from '../types';
-import { getTodayString } from './formatters';
+import { addDaysToDateString, getTodayString, parseLocalDate } from './formatters';
 
 /**
- * Calculates calendar days difference between today and a target date in Asia/Kolkata context.
+ * Calculates calendar days difference between fromDate and targetDate using local calendar midnights.
  */
 export function calculateDaysRemaining(targetDateStr: string, fromDateStr?: string): number {
-  const targetDate = new Date(targetDateStr + 'T00:00:00');
-  const baseDate = fromDateStr ? new Date(fromDateStr + 'T00:00:00') : new Date();
-
-  // Reset hours to start of day for exact calendar day comparison
-  const d1 = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
-  const d2 = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+  const d1 = fromDateStr ? parseLocalDate(fromDateStr) : parseLocalDate(getTodayString());
+  const d2 = parseLocalDate(targetDateStr);
+  if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return 0;
 
   const diffMs = d2.getTime() - d1.getTime();
-  const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
-  return diffDays;
+  return Math.round(diffMs / (1000 * 60 * 60 * 24));
 }
 
 /**
@@ -92,9 +88,10 @@ export function calculateMetrics(
     progressPercentage = (currentBalance / targetAmount) * 100;
   }
 
-  // Days Remaining
-  const daysRemaining = calculateDaysRemaining(goal.target_date, today);
-  const targetDatePassed = daysRemaining <= 0;
+  // Days Remaining (purely driven by goal.target_date vs today)
+  const rawDaysRemaining = calculateDaysRemaining(goal.target_date, today);
+  const daysRemaining = Math.max(0, rawDaysRemaining);
+  const targetDatePassed = rawDaysRemaining <= 0;
 
   // Daily & Weekly Required Savings
   let dailyRequiredSavings = 0;
@@ -105,23 +102,23 @@ export function calculateMetrics(
     weeklyRequiredSavings = 0;
   } else if (daysRemaining > 0) {
     dailyRequiredSavings = Math.ceil(remainingAmount / daysRemaining);
-    weeklyRequiredSavings = dailyRequiredSavings * 7;
+    weeklyRequiredSavings = Math.min(Math.ceil(remainingAmount), dailyRequiredSavings * 7);
   } else {
     // Target date has arrived or passed and target not achieved
-    dailyRequiredSavings = remainingAmount;
-    weeklyRequiredSavings = remainingAmount;
+    dailyRequiredSavings = Math.ceil(remainingAmount);
+    weeklyRequiredSavings = Math.ceil(remainingAmount);
   }
 
   // Today's Actual Savings
   const todayActualSavings = todayDeposits - todayWithdrawals;
 
-  // Today's Planned Savings matches the daily required savings exactly
+  // Today's Planned Savings matches the dynamic daily required savings
   const todayPlannedSavings = dailyRequiredSavings;
 
   // Daily Surplus / Deficit relative to daily required goal
   const dailySurplusDeficit = todayActualSavings - dailyRequiredSavings;
 
-  // Projected Target Completion Date based on average daily savings rate
+  // Projected Target Completion Date based on local calendar rate
   let projectedCompletionDate: string | null = null;
   let isPaceAhead = false;
 
@@ -129,22 +126,21 @@ export function calculateMetrics(
     projectedCompletionDate = 'Achieved';
     isPaceAhead = true;
   } else if (transactions.length > 0) {
-    // Determine active savings window
-    const dates = transactions.map((t) => new Date(t.transaction_date).getTime());
-    const minDate = Math.min(...dates);
-    const maxDate = new Date(today).getTime();
-    const daysActive = Math.max(1, Math.round((maxDate - minDate) / (1000 * 60 * 60 * 24)) + 1);
+    const validTimes = transactions
+      .map((t) => parseLocalDate(t.transaction_date).getTime())
+      .filter((ms) => !isNaN(ms));
+    const minDateMs = validTimes.length > 0 ? Math.min(...validTimes) : parseLocalDate(today).getTime();
+    const todayMs = parseLocalDate(today).getTime();
+    const daysActive = Math.max(1, Math.round((Math.max(todayMs, minDateMs) - minDateMs) / 86_400_000) + 1);
 
     const netSavings = totalDeposits - totalWithdrawals;
     const avgDailyRate = netSavings > 0 ? netSavings / daysActive : 0;
 
     if (avgDailyRate > 0) {
       const daysToComplete = Math.ceil(remainingAmount / avgDailyRate);
-      const projDate = new Date();
-      projDate.setDate(projDate.getDate() + daysToComplete);
-      projectedCompletionDate = projDate.toISOString().split('T')[0];
+      projectedCompletionDate = addDaysToDateString(today, daysToComplete);
 
-      if (daysToComplete <= daysRemaining) {
+      if (rawDaysRemaining > 0 && daysToComplete <= rawDaysRemaining) {
         isPaceAhead = true;
       }
     } else {
