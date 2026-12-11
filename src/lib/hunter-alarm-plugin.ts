@@ -53,6 +53,10 @@ export interface HunterAlarmPlugin {
   openExactAlarmSettings(): Promise<BackgroundStatus>;
   openAppNotificationSettings(): Promise<BackgroundStatus>;
   consumePendingAction(): Promise<{ action: string | null }>;
+  openWhatsAppChat(options: {
+    phone: string;
+    message: string;
+  }): Promise<{ opened: boolean; phone: string }>;
   addListener(
     eventName: 'hunterQuickDeposit',
     listenerFunc: (data: { action: string }) => void

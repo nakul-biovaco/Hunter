@@ -61,10 +61,16 @@
         </receiver>
     </application>
 
-    <!-- Package Visibility for Text-to-Speech Engines (Android 11+) -->
+    <!-- Package Visibility for Text-to-Speech & Direct WhatsApp Intents (Android 11+) -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
         </intent>
     </queries>
 

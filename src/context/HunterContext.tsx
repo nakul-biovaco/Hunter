@@ -13,6 +13,7 @@ import {
   BookEntry,
   BookMoneyMode,
   BookRepayment,
+  BookPaymentProfile,
   VaultPinConfig,
   SecurityAuditEvent,
   SavingsScoreResult,
@@ -121,12 +122,19 @@ interface HunterContextType {
   addBookEntry: (entry: {
     person_name: string;
     phone?: string;
+    payment_link?: string;
     reason?: string;
     principal_amount: number;
     source_mode?: BookMoneyMode;
     given_date: string;
     due_date?: string;
   }) => Promise<BookEntry>;
+  updateBookEntry: (
+    entryId: string,
+    updates: Partial<Pick<BookEntry, 'person_name' | 'phone' | 'payment_link' | 'reason' | 'due_date'>>
+  ) => Promise<void>;
+  bookPaymentProfile: BookPaymentProfile;
+  updateBookPaymentProfile: (updates: Partial<BookPaymentProfile>) => void;
   recordBookRecovery: (
     entryId: string,
     payload: { amount: number; recovered_date: string; mode: BookMoneyMode; note?: string }
@@ -159,9 +167,16 @@ const STORAGE_KEYS = {
   ACCESSORIES: 'hunter_fund_accessories_v1',
   LOAN: 'hunter_fund_loan_v1',
   BOOK_ENTRIES: 'hunter_fund_book_entries_v1',
+  BOOK_PAYMENT_PROFILE: 'hunter_fund_book_payment_profile_v1',
   VAULT_CONFIG: 'hunter_fund_vault_security_v1',
   AUDIT_LOGS: 'hunter_fund_security_audit_v1',
   SCORE_HISTORY: 'hunter_fund_score_history_v1',
+};
+
+const defaultBookPaymentProfile: BookPaymentProfile = {
+  payeeName: 'Leena Mundhada',
+  upiId: '',
+  defaultPaymentLink: '',
 };
 
 const defaultVaultConfig: VaultPinConfig = {
@@ -338,6 +353,15 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return [];
     } catch {
       return [];
+    }
+  });
+
+  const [bookPaymentProfile, setBookPaymentProfile] = useState<BookPaymentProfile>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.BOOK_PAYMENT_PROFILE);
+      return saved ? { ...defaultBookPaymentProfile, ...JSON.parse(saved) } : defaultBookPaymentProfile;
+    } catch {
+      return defaultBookPaymentProfile;
     }
   });
 
@@ -526,6 +550,10 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       .then((hash) => setBookIntegrityHash(hash))
       .catch(() => setBookIntegrityHash('VERIFIED'));
   }, [bookEntries]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.BOOK_PAYMENT_PROFILE, JSON.stringify(bookPaymentProfile));
+  }, [bookPaymentProfile]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.VAULT_CONFIG, JSON.stringify(vaultConfig));
@@ -1047,6 +1075,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     async (entryData: {
       person_name: string;
       phone?: string;
+      payment_link?: string;
       reason?: string;
       principal_amount: number;
       source_mode?: BookMoneyMode;
@@ -1054,6 +1083,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       due_date?: string;
     }): Promise<BookEntry> => {
       const cleanName = entryData.person_name.trim();
+      const cleanPayLink = entryData.payment_link?.trim() || '';
       const amount = Math.round(Number(entryData.principal_amount) * 100) / 100;
       if (!cleanName) throw new Error('Person name is required.');
       if (isNaN(amount) || amount <= 0) throw new Error('Amount must be greater than ₹0.');
@@ -1062,6 +1092,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         id: `book-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         person_name: cleanName,
         phone: entryData.phone?.trim() || undefined,
+        payment_link: cleanPayLink || undefined,
         reason: entryData.reason?.trim() || undefined,
         principal_amount: amount,
         recovered_amount: 0,
@@ -1075,9 +1106,16 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       };
 
       setBookEntries((prev) => [newEntry, ...prev]);
+      if (cleanPayLink && !bookPaymentProfile.defaultPaymentLink && !bookPaymentProfile.upiId) {
+        if (/^https?:\/\//i.test(cleanPayLink)) {
+          setBookPaymentProfile((prev) => ({ ...prev, defaultPaymentLink: cleanPayLink }));
+        } else if (cleanPayLink.includes('@')) {
+          setBookPaymentProfile((prev) => ({ ...prev, upiId: cleanPayLink }));
+        }
+      }
       appendAuditLog(
         'BOOK_GIVEN',
-        `₹${amount.toLocaleString('en-IN')} given to ${cleanName} (${newEntry.source_mode})`
+        `₹${amount.toLocaleString('en-IN')} given to ${cleanName}${newEntry.phone ? ` (WA: ${newEntry.phone})` : ''} (${newEntry.source_mode})`
       );
 
       if (supabase && isSupabaseOnline) {
@@ -1086,6 +1124,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             id: newEntry.id,
             person_name: newEntry.person_name,
             phone: newEntry.phone || null,
+            payment_link: newEntry.payment_link || null,
             reason: newEntry.reason || null,
             principal_amount: newEntry.principal_amount,
             recovered_amount: 0,
@@ -1101,7 +1140,46 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       return newEntry;
     },
-    [appendAuditLog, isSupabaseOnline]
+    [appendAuditLog, isSupabaseOnline, bookPaymentProfile.defaultPaymentLink, bookPaymentProfile.upiId]
+  );
+
+  const updateBookEntry = useCallback(
+    async (
+      entryId: string,
+      updates: Partial<Pick<BookEntry, 'person_name' | 'phone' | 'payment_link' | 'reason' | 'due_date'>>
+    ) => {
+      setBookEntries((prev) =>
+        prev.map((e) =>
+          e.id === entryId
+            ? {
+                ...e,
+                ...updates,
+                person_name: (updates.person_name ?? e.person_name).trim() || e.person_name,
+                phone: updates.phone !== undefined ? updates.phone.trim() || undefined : e.phone,
+                payment_link:
+                  updates.payment_link !== undefined ? updates.payment_link.trim() || undefined : e.payment_link,
+                reason: updates.reason !== undefined ? updates.reason.trim() || undefined : e.reason,
+                due_date: updates.due_date !== undefined ? updates.due_date || undefined : e.due_date,
+                updated_at: new Date().toISOString(),
+              }
+            : e
+        )
+      );
+      appendAuditLog('BOOK_UPDATED', `Updated contact / link details for book entry`);
+    },
+    [appendAuditLog]
+  );
+
+  const updateBookPaymentProfile = useCallback(
+    (updates: Partial<BookPaymentProfile>) => {
+      setBookPaymentProfile((prev) => ({
+        payeeName: (updates.payeeName ?? prev.payeeName).trim() || prev.payeeName,
+        upiId: (updates.upiId ?? prev.upiId).trim(),
+        defaultPaymentLink: (updates.defaultPaymentLink ?? prev.defaultPaymentLink).trim(),
+      }));
+      appendAuditLog('PAYMENT_PROFILE_UPDATED', 'Updated default UPI ID / payment reminder link');
+    },
+    [appendAuditLog]
   );
 
   const recordBookRecovery = useCallback(
@@ -1369,6 +1447,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         goal,
         transactions,
         bookEntries,
+        bookPaymentProfile,
         checklist,
         dealerQuotes,
         accessories,
@@ -1389,6 +1468,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       goal,
       transactions,
       bookEntries,
+      bookPaymentProfile,
       checklist,
       dealerQuotes,
       accessories,
@@ -1405,6 +1485,9 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (decoded.goal) setGoal(decoded.goal);
       if (Array.isArray(decoded.transactions)) setTransactions(decoded.transactions);
       if (Array.isArray(decoded.bookEntries)) setBookEntries(decoded.bookEntries);
+      if (decoded.bookPaymentProfile) {
+        setBookPaymentProfile({ ...defaultBookPaymentProfile, ...decoded.bookPaymentProfile });
+      }
       if (Array.isArray(decoded.checklist)) setChecklist(decoded.checklist);
       if (Array.isArray(decoded.dealerQuotes)) setDealerQuotes(decoded.dealerQuotes);
       if (Array.isArray(decoded.accessories)) setAccessories(decoded.accessories);
@@ -1529,6 +1612,9 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         scoreHistory,
         bookEntries,
         addBookEntry,
+        updateBookEntry,
+        bookPaymentProfile,
+        updateBookPaymentProfile,
         recordBookRecovery,
         addBookTopUp,
         writeOffBookEntry,

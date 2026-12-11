@@ -201,6 +201,7 @@ CREATE TABLE IF NOT EXISTS public.book_entries (
     user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
     person_name TEXT NOT NULL,
     phone TEXT,
+    payment_link TEXT,
     reason TEXT,
     principal_amount NUMERIC(12, 2) NOT NULL CHECK (principal_amount > 0),
     recovered_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
@@ -212,6 +213,8 @@ CREATE TABLE IF NOT EXISTS public.book_entries (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE public.book_entries ADD COLUMN IF NOT EXISTS payment_link TEXT;
 
 CREATE TABLE IF NOT EXISTS public.book_repayments (
     id TEXT PRIMARY KEY,

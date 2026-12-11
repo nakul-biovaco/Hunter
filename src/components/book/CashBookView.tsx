@@ -11,7 +11,6 @@ import {
   Wallet,
   Clock,
   CheckCircle2,
-  Share2,
   History,
   ChevronDown,
   ChevronUp,
@@ -24,12 +23,20 @@ import {
   ArrowUpRight,
   Phone,
   Calendar,
+  MessageCircle,
+  Link2,
+  Pencil,
+  Send,
 } from 'lucide-react';
-import { Capacitor } from '@capacitor/core';
 import { useHunter } from '../../context/HunterContext';
 import { BookEntry, BookMoneyMode } from '../../types';
 import { formatINR, formatDate, getTodayString } from '../../lib/formatters';
 import { maskPersonName, maskCurrency } from '../../lib/security';
+import {
+  normalizeWhatsAppPhone,
+  buildWhatsAppReminderMessage,
+  launchDirectWhatsApp,
+} from '../../lib/whatsapp';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { PageHeader } from '../common/PageHeader';
@@ -40,6 +47,9 @@ export const CashBookView: React.FC = () => {
     metrics,
     bookEntries,
     addBookEntry,
+    updateBookEntry,
+    bookPaymentProfile,
+    updateBookPaymentProfile,
     recordBookRecovery,
     addBookTopUp,
     writeOffBookEntry,
@@ -71,6 +81,7 @@ export const CashBookView: React.FC = () => {
   const [isGiveModalOpen, setIsGiveModalOpen] = useState(false);
   const [personName, setPersonName] = useState('');
   const [phone, setPhone] = useState('');
+  const [paymentLink, setPaymentLink] = useState('');
   const [reason, setReason] = useState('');
   const [giveAmount, setGiveAmount] = useState('');
   const [sourceMode, setSourceMode] = useState<BookMoneyMode>('Cash in Hand');
@@ -78,6 +89,19 @@ export const CashBookView: React.FC = () => {
   const [dueDate, setDueDate] = useState('');
   const [giveError, setGiveError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+
+  // WhatsApp Remind + Contact/Link Edit Modal
+  const [remindModalTarget, setRemindModalTarget] = useState<BookEntry | null>(null);
+  const [remindPhoneInput, setRemindPhoneInput] = useState('');
+  const [remindLinkInput, setRemindLinkInput] = useState('');
+  const [remindModalErr, setRemindModalErr] = useState('');
+  const [isSendingWa, setIsSendingWa] = useState(false);
+
+  // Default Payment Link / UPI Setup Modal
+  const [isPayProfileModalOpen, setIsPayProfileModalOpen] = useState(false);
+  const [profilePayeeName, setProfilePayeeName] = useState(bookPaymentProfile.payeeName);
+  const [profileUpiId, setProfileUpiId] = useState(bookPaymentProfile.upiId);
+  const [profileDefaultLink, setProfileDefaultLink] = useState(bookPaymentProfile.defaultPaymentLink);
 
   // Collect Recovery Modal
   const [recoverTarget, setRecoverTarget] = useState<BookEntry | null>(null);
@@ -162,12 +186,29 @@ export const CashBookView: React.FC = () => {
     }
   };
 
+  const openGiveModal = () => {
+    setGiveError('');
+    setPersonName('');
+    setPhone('');
+    setPaymentLink(bookPaymentProfile.defaultPaymentLink || bookPaymentProfile.upiId || '');
+    setReason('');
+    setGiveAmount('');
+    setGivenDate(today);
+    setDueDate('');
+    setIsGiveModalOpen(true);
+  };
+
   const handleCreateBookEntry = async (e: React.FormEvent) => {
     e.preventDefault();
     setGiveError('');
     const amt = parseFloat(giveAmount);
     if (!personName.trim()) {
       setGiveError('Enter person name (kisko diya).');
+      return;
+    }
+    const normPhone = normalizeWhatsAppPhone(phone);
+    if (!normPhone.valid) {
+      setGiveError('Enter a valid 10-digit WhatsApp number so reminders go directly to them.');
       return;
     }
     if (isNaN(amt) || amt <= 0) {
@@ -178,7 +219,8 @@ export const CashBookView: React.FC = () => {
     try {
       await addBookEntry({
         person_name: personName,
-        phone,
+        phone: normPhone.digits,
+        payment_link: paymentLink.trim() || undefined,
         reason,
         principal_amount: amt,
         source_mode: sourceMode,
@@ -188,6 +230,7 @@ export const CashBookView: React.FC = () => {
       setIsGiveModalOpen(false);
       setPersonName('');
       setPhone('');
+      setPaymentLink('');
       setReason('');
       setGiveAmount('');
       setDueDate('');
@@ -241,37 +284,95 @@ export const CashBookView: React.FC = () => {
     }
   };
 
-  const handleSendReminder = async (entry: BookEntry) => {
-    const dueStr = entry.due_date ? ` (Return date: ${formatDate(entry.due_date, 'medium')})` : '';
-    const msg = `Namaste ${entry.person_name} ji, gentle reminder regarding ₹${entry.pending_amount.toLocaleString('en-IN')} pending recovery from ${formatDate(entry.given_date, 'short')}${dueStr}. Please transfer via Cash/UPI whenever possible. Thank you!`;
+  const openRemindEditor = (entry: BookEntry) => {
+    setRemindModalErr('');
+    setRemindModalTarget(entry);
+    setRemindPhoneInput(entry.phone || '');
+    setRemindLinkInput(
+      entry.payment_link || bookPaymentProfile.defaultPaymentLink || bookPaymentProfile.upiId || ''
+    );
+  };
 
-    if (Capacitor.isNativePlatform()) {
-      try {
-        const { Share } = await import('@capacitor/share');
-        await Share.share({
-          title: `Payment Reminder — ${entry.person_name}`,
-          text: msg,
-        });
-        return;
-      } catch { }
-    }
+  const handleSendReminder = async (entry: BookEntry, forcePreview: boolean = false) => {
+    const normPhone = normalizeWhatsAppPhone(entry.phone);
+    const resolvedLink = (
+      entry.payment_link ||
+      bookPaymentProfile.defaultPaymentLink ||
+      bookPaymentProfile.upiId ||
+      ''
+    ).trim();
 
-    if (entry.phone) {
-      const cleanPhone = entry.phone.replace(/\D/g, '');
-      const fullPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-      window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    if (forcePreview || !normPhone.valid || !resolvedLink) {
+      openRemindEditor(entry);
       return;
     }
 
-    if (navigator.share) {
-      try {
-        await navigator.share({ text: msg });
-        return;
-      } catch { }
+    const { message } = buildWhatsAppReminderMessage(entry, bookPaymentProfile);
+    try {
+      const res = await launchDirectWhatsApp(normPhone.digits, message);
+      setSecurityMsg(
+        res.launched
+          ? `WhatsApp opened for ${entry.person_name} (${res.displayPhone}) with ₹${entry.pending_amount.toLocaleString('en-IN')} + Payment Link.`
+          : `WhatsApp message copied for ${entry.person_name}!`
+      );
+      setTimeout(() => setSecurityMsg(''), 4000);
+    } catch (err: any) {
+      setRemindModalErr(err?.message || 'Could not open WhatsApp.');
+      openRemindEditor(entry);
     }
-    await navigator.clipboard?.writeText(msg);
-    setSecurityMsg(`Reminder message copied for ${entry.person_name}!`);
-    setTimeout(() => setSecurityMsg(''), 3000);
+  };
+
+  const handleConfirmSendRemindModal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!remindModalTarget) return;
+    setRemindModalErr('');
+
+    const normPhone = normalizeWhatsAppPhone(remindPhoneInput);
+    if (!normPhone.valid) {
+      setRemindModalErr('Enter valid 10-digit WhatsApp number (e.g. 9876543210).');
+      return;
+    }
+
+    const trimmedLink = remindLinkInput.trim();
+    if (!trimmedLink) {
+      setRemindModalErr('Enter your Payment Link (https://...) or UPI ID (name@okaxis) to include in WhatsApp msg.');
+      return;
+    }
+
+    setIsSendingWa(true);
+    try {
+      await updateBookEntry(remindModalTarget.id, {
+        phone: normPhone.digits,
+        payment_link: trimmedLink,
+      });
+
+      if (!bookPaymentProfile.defaultPaymentLink && !bookPaymentProfile.upiId) {
+        if (/^https?:\/\//i.test(trimmedLink)) {
+          updateBookPaymentProfile({ defaultPaymentLink: trimmedLink });
+        } else if (trimmedLink.includes('@')) {
+          updateBookPaymentProfile({ upiId: trimmedLink });
+        }
+      }
+
+      const updatedEntry: BookEntry = {
+        ...remindModalTarget,
+        phone: normPhone.digits,
+        payment_link: trimmedLink,
+      };
+      const { message } = buildWhatsAppReminderMessage(updatedEntry, bookPaymentProfile, trimmedLink);
+      const res = await launchDirectWhatsApp(normPhone.digits, message);
+      setRemindModalTarget(null);
+      setSecurityMsg(
+        res.launched
+          ? `WhatsApp opened for ${updatedEntry.person_name} (${res.displayPhone}) with ₹${updatedEntry.pending_amount.toLocaleString('en-IN')} + Pay Link!`
+          : `Message copied! Paste in WhatsApp for ${res.displayPhone}.`
+      );
+      setTimeout(() => setSecurityMsg(''), 4000);
+    } catch (err: any) {
+      setRemindModalErr(err?.message || 'Could not launch WhatsApp.');
+    } finally {
+      setIsSendingWa(false);
+    }
   };
 
   // =========================================================================
@@ -333,10 +434,7 @@ export const CashBookView: React.FC = () => {
             variant="primary"
             size="sm"
             icon={<Plus className="w-4 h-4 stroke-[3]" />}
-            onClick={() => {
-              setGiveError('');
-              setIsGiveModalOpen(true);
-            }}
+            onClick={openGiveModal}
           >
             Give in Book
           </Button>
@@ -350,7 +448,27 @@ export const CashBookView: React.FC = () => {
           <span>Seal: {bookIntegrityHash}</span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => {
+              setProfilePayeeName(bookPaymentProfile.payeeName);
+              setProfileUpiId(bookPaymentProfile.upiId);
+              setProfileDefaultLink(bookPaymentProfile.defaultPaymentLink);
+              setIsPayProfileModalOpen(true);
+            }}
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
+              bookPaymentProfile.defaultPaymentLink || bookPaymentProfile.upiId
+                ? 'bg-[#EDF2F9] text-[#133B6B] border-[#133B6B]/20'
+                : 'bg-[#FFF4EC] text-[#E85D1A] border-[#E85D1A]/30'
+            }`}
+          >
+            <Link2 className="w-3.5 h-3.5" />
+            <span>
+              {bookPaymentProfile.defaultPaymentLink || bookPaymentProfile.upiId ? 'Pay Link Set ✓' : 'Set Pay Link'}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={togglePrivacyMask}
@@ -513,7 +631,7 @@ export const CashBookView: React.FC = () => {
               variant="secondary"
               size="sm"
               icon={<Plus className="w-4 h-4" />}
-              onClick={() => setIsGiveModalOpen(true)}
+              onClick={openGiveModal}
             >
               Add Receivable Entry
             </Button>
@@ -575,8 +693,13 @@ export const CashBookView: React.FC = () => {
                           </span>
                         )}
                         {entry.phone && !isPrivacyMasked && (
-                          <span className="inline-flex items-center gap-0.5">
-                            • <Phone className="w-2.5 h-2.5" /> {entry.phone}
+                          <span className="inline-flex items-center gap-1 text-[#133B6B] font-semibold">
+                            • <Phone className="w-2.5 h-2.5" /> {normalizeWhatsAppPhone(entry.phone).display}
+                          </span>
+                        )}
+                        {(entry.payment_link || bookPaymentProfile.defaultPaymentLink || bookPaymentProfile.upiId) && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#133B6B] bg-[#EDF2F9] px-1.5 py-0.5 rounded">
+                            <Link2 className="w-2.5 h-2.5" /> Pay Link
                           </span>
                         )}
                       </div>
@@ -656,15 +779,24 @@ export const CashBookView: React.FC = () => {
 
                       <button
                         type="button"
-                        onClick={() => handleSendReminder(entry)}
-                        className="py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1"
-                        title="Send recovery reminder"
+                        onClick={() => handleSendReminder(entry, false)}
+                        className="py-2 px-2.5 rounded-xl bg-[#FFF8DB] hover:bg-[#FFE999] text-[#133B6B] border border-[#FFC700] text-xs font-bold flex items-center gap-1 active:scale-95 transition-all"
+                        title="Open direct WhatsApp chat with due amount + payment link"
                       >
-                        <Share2 className="w-3.5 h-3.5" />
-                        Remind
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        WhatsApp
                       </button>
                     </>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() => openRemindEditor(entry)}
+                    className="py-2 px-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:text-[#133B6B] text-xs font-semibold flex items-center"
+                    title="Edit WhatsApp number or payment link"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
 
                   <button
                     type="button"
@@ -764,15 +896,47 @@ export const CashBookView: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Phone (Optional)</label>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="98XXXXXXXX"
-                className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-600"
-              />
+              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                WhatsApp Number * <span className="font-normal text-slate-400">(for direct reminder)</span>
+              </label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#133B6B]">
+                  +91
+                </span>
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="98765 43210"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-11 pr-4 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-[#133B6B]"
+                />
+              </div>
+              {phone && (
+                <p className={`text-[10px] mt-1 font-semibold ${normalizeWhatsAppPhone(phone).valid ? 'text-[#133B6B]' : 'text-[#D93829]'}`}>
+                  {normalizeWhatsAppPhone(phone).valid
+                    ? `WhatsApp Direct Target: ${normalizeWhatsAppPhone(phone).display}`
+                    : 'Enter at least 10 digits (WhatsApp number)'}
+                </p>
+              )}
             </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+              Payment Link or UPI ID (Sent in Remind Msg)
+            </label>
+            <input
+              type="text"
+              value={paymentLink}
+              onChange={(e) => setPaymentLink(e.target.value)}
+              placeholder="e.g. https://razorpay.me/@leena ya 9876543210@ybl"
+              className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-[#133B6B]"
+            />
+            <p className="text-[10px] text-slate-400 mt-1">
+              UPI ID dalne par exact ₹ amount ka UPI link automatically msg me ban jayega.
+            </p>
           </div>
 
           <div>
@@ -1211,6 +1375,169 @@ export const CashBookView: React.FC = () => {
             </div>
           </div>
         </div>
+      </Modal>
+
+      {/* Modal 6: Direct WhatsApp Reminder + Payment Link Editor */}
+      <Modal
+        isOpen={Boolean(remindModalTarget)}
+        onClose={() => setRemindModalTarget(null)}
+        title={remindModalTarget ? `WhatsApp Reminder — ${remindModalTarget.person_name}` : 'WhatsApp Reminder'}
+        subtitle={
+          remindModalTarget
+            ? `Direct WhatsApp msg jayega: Pending ${formatINR(remindModalTarget.pending_amount)} + Payment Link`
+            : ''
+        }
+      >
+        {remindModalTarget && (
+          <form onSubmit={handleConfirmSendRemindModal} className="space-y-3.5">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                WhatsApp Number *
+              </label>
+              <input
+                type="tel"
+                inputMode="tel"
+                required
+                value={remindPhoneInput}
+                onChange={(e) => setRemindPhoneInput(e.target.value)}
+                placeholder="e.g. 9876543210 or +919876543210"
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-[#133B6B]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                Payment Link / UPI ID *
+              </label>
+              <input
+                type="text"
+                required
+                value={remindLinkInput}
+                onChange={(e) => setRemindLinkInput(e.target.value)}
+                placeholder="https://... payment link OR yourname@ybl UPI ID"
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-[#133B6B]"
+              />
+            </div>
+
+            {/* Live WhatsApp Message Preview */}
+            <div className="p-3 rounded-2xl bg-[#EDF2F9] border border-[#133B6B]/20 space-y-1">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#133B6B]">
+                Live WhatsApp Message Preview
+              </p>
+              <pre className="text-[11px] text-[#102A4C] whitespace-pre-wrap font-sans leading-relaxed">
+                {
+                  buildWhatsAppReminderMessage(
+                    remindModalTarget,
+                    bookPaymentProfile,
+                    remindLinkInput
+                  ).message
+                }
+              </pre>
+            </div>
+
+            {remindModalErr && <p className="text-xs text-[#D93829] font-semibold">{remindModalErr}</p>}
+
+            <div className="flex gap-2 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={async () => {
+                  const norm = normalizeWhatsAppPhone(remindPhoneInput);
+                  await updateBookEntry(remindModalTarget.id, {
+                    phone: norm.valid ? norm.digits : remindPhoneInput.trim(),
+                    payment_link: remindLinkInput.trim() || undefined,
+                  });
+                  setRemindModalTarget(null);
+                  setSecurityMsg('Contact & link saved!');
+                  setTimeout(() => setSecurityMsg(''), 2500);
+                }}
+                className="flex-1"
+              >
+                Save Only
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                isLoading={isSendingWa}
+                icon={<Send className="w-3.5 h-3.5" />}
+                className="flex-1"
+              >
+                Send on WhatsApp
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      {/* Modal 7: Default Payment Link / UPI Profile Setup */}
+      <Modal
+        isOpen={isPayProfileModalOpen}
+        onClose={() => setIsPayProfileModalOpen(false)}
+        title="Default Payment Link & UPI Setup"
+        subtitle="Har WhatsApp reminder me automatic amount ke saath link attach hoga"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            updateBookPaymentProfile({
+              payeeName: profilePayeeName,
+              upiId: profileUpiId,
+              defaultPaymentLink: profileDefaultLink,
+            });
+            setIsPayProfileModalOpen(false);
+            setSecurityMsg('Default Payment Link & UPI profile saved!');
+            setTimeout(() => setSecurityMsg(''), 3000);
+          }}
+          className="space-y-3.5"
+        >
+          <div>
+            <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+              Your Display Name
+            </label>
+            <input
+              type="text"
+              value={profilePayeeName}
+              onChange={(e) => setProfilePayeeName(e.target.value)}
+              placeholder="Leena Mundhada"
+              className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-[#133B6B]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+              UPI ID (Auto builds ₹ amount pay link)
+            </label>
+            <input
+              type="text"
+              value={profileUpiId}
+              onChange={(e) => setProfileUpiId(e.target.value)}
+              placeholder="e.g. 9876543210@ybl or leena@okicici"
+              className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-[#133B6B]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+              Custom Payment Link URL (Optional HTTPS)
+            </label>
+            <input
+              type="text"
+              value={profileDefaultLink}
+              onChange={(e) => setProfileDefaultLink(e.target.value)}
+              placeholder="https://razorpay.me/@yourname (or PhonePe/Paytm link)"
+              className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-[#133B6B]"
+            />
+          </div>
+
+          <div className="flex gap-2 pt-1">
+            <Button type="button" variant="outline" onClick={() => setIsPayProfileModalOpen(false)} className="flex-1">
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" className="flex-1">
+              Save Link Setup
+            </Button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

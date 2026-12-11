@@ -51,6 +51,7 @@ export interface BookEntry {
   user_id?: string;
   person_name: string;
   phone?: string;
+  payment_link?: string;
   reason?: string;
   principal_amount: number;
   recovered_amount: number;
@@ -62,6 +63,12 @@ export interface BookEntry {
   repayments: BookRepayment[];
   created_at: string;
   updated_at?: string;
+}
+
+export interface BookPaymentProfile {
+  payeeName: string;
+  upiId: string;
+  defaultPaymentLink: string;
 }
 
 export interface VaultPinConfig {

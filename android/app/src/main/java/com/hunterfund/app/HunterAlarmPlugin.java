@@ -3,6 +3,8 @@ package com.hunterfund.app;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
 import androidx.activity.result.ActivityResult;
@@ -201,6 +203,61 @@ public class HunterAlarmPlugin extends Plugin {
         JSObject res = new JSObject();
         res.put("action", quickDeposit ? "quick-deposit" : null);
         call.resolve(res);
+    }
+
+    @PluginMethod
+    public void openWhatsAppChat(PluginCall call) {
+        String phone = call.getString("phone", "");
+        String message = call.getString("message", "");
+        String digits = phone != null ? phone.replaceAll("[^0-9]", "") : "";
+        if (TextUtils.isEmpty(digits) || digits.length() < 10) {
+            call.reject("Valid WhatsApp phone number is required.");
+            return;
+        }
+
+        String url = "https://wa.me/" + digits + "?text=" + Uri.encode(message != null ? message : "");
+        Uri waUri = Uri.parse(url);
+        Context ctx = getContext();
+        PackageManager pm = ctx.getPackageManager();
+
+        Intent intent = new Intent(Intent.ACTION_VIEW, waUri);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+        if (isPackageInstalled(pm, "com.whatsapp")) {
+            intent.setPackage("com.whatsapp");
+        } else if (isPackageInstalled(pm, "com.whatsapp.w4b")) {
+            intent.setPackage("com.whatsapp.w4b");
+        }
+
+        try {
+            ctx.startActivity(intent);
+            JSObject res = new JSObject();
+            res.put("opened", true);
+            res.put("phone", digits);
+            call.resolve(res);
+        } catch (Exception ex) {
+            // Fallback without explicit package restriction so browser/chooser can handle wa.me
+            try {
+                Intent fallback = new Intent(Intent.ACTION_VIEW, waUri);
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(fallback);
+                JSObject res = new JSObject();
+                res.put("opened", true);
+                res.put("phone", digits);
+                call.resolve(res);
+            } catch (Exception fallbackEx) {
+                call.reject("Could not launch WhatsApp: " + fallbackEx.getMessage());
+            }
+        }
+    }
+
+    private boolean isPackageInstalled(PackageManager pm, String packageName) {
+        try {
+            pm.getPackageInfo(packageName, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 
     private void startAlertService(
