@@ -131,7 +131,12 @@ interface HunterContextType {
   }) => Promise<BookEntry>;
   updateBookEntry: (
     entryId: string,
-    updates: Partial<Pick<BookEntry, 'person_name' | 'phone' | 'payment_link' | 'reason' | 'due_date'>>
+    updates: Partial<
+      Pick<
+        BookEntry,
+        'person_name' | 'principal_amount' | 'phone' | 'payment_link' | 'source_mode' | 'given_date' | 'due_date' | 'reason'
+      >
+    >
   ) => Promise<void>;
   bookPaymentProfile: BookPaymentProfile;
   updateBookPaymentProfile: (updates: Partial<BookPaymentProfile>) => void;
@@ -1146,28 +1151,84 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const updateBookEntry = useCallback(
     async (
       entryId: string,
-      updates: Partial<Pick<BookEntry, 'person_name' | 'phone' | 'payment_link' | 'reason' | 'due_date'>>
+      updates: Partial<
+        Pick<
+          BookEntry,
+          'person_name' | 'principal_amount' | 'phone' | 'payment_link' | 'source_mode' | 'given_date' | 'due_date' | 'reason'
+        >
+      >
     ) => {
-      setBookEntries((prev) =>
-        prev.map((e) =>
-          e.id === entryId
-            ? {
-                ...e,
-                ...updates,
-                person_name: (updates.person_name ?? e.person_name).trim() || e.person_name,
-                phone: updates.phone !== undefined ? updates.phone.trim() || undefined : e.phone,
-                payment_link:
-                  updates.payment_link !== undefined ? updates.payment_link.trim() || undefined : e.payment_link,
-                reason: updates.reason !== undefined ? updates.reason.trim() || undefined : e.reason,
-                due_date: updates.due_date !== undefined ? updates.due_date || undefined : e.due_date,
-                updated_at: new Date().toISOString(),
-              }
-            : e
-        )
+      const existing = bookEntries.find((e) => e.id === entryId);
+      if (!existing) throw new Error('Book entry not found.');
+
+      let nextPrincipal = existing.principal_amount;
+      let nextPending = existing.pending_amount;
+      let nextStatus = existing.status;
+
+      if (updates.principal_amount !== undefined) {
+        const parsedPrincipal = Math.round(Number(updates.principal_amount) * 100) / 100;
+        if (isNaN(parsedPrincipal) || parsedPrincipal <= 0) {
+          throw new Error('Amount must be greater than ₹0.');
+        }
+        if (parsedPrincipal < existing.recovered_amount - 0.01) {
+          throw new Error(
+            `Principal cannot be less than already recovered ₹${existing.recovered_amount.toLocaleString('en-IN')}.`
+          );
+        }
+        nextPrincipal = parsedPrincipal;
+        if (existing.status !== 'written_off') {
+          nextPending = Math.max(0, Math.round((nextPrincipal - existing.recovered_amount) * 100) / 100);
+          nextStatus =
+            nextPending <= 0.01 ? 'settled' : existing.recovered_amount > 0 ? 'partial' : 'pending';
+        }
+      }
+
+      const nextEntry: BookEntry = {
+        ...existing,
+        person_name: (updates.person_name ?? existing.person_name).trim() || existing.person_name,
+        principal_amount: nextPrincipal,
+        pending_amount: nextPending,
+        status: nextStatus,
+        source_mode: updates.source_mode ?? existing.source_mode,
+        given_date: updates.given_date ?? existing.given_date,
+        phone: updates.phone !== undefined ? updates.phone.trim() || undefined : existing.phone,
+        payment_link:
+          updates.payment_link !== undefined ? updates.payment_link.trim() || undefined : existing.payment_link,
+        reason: updates.reason !== undefined ? updates.reason.trim() || undefined : existing.reason,
+        due_date: updates.due_date !== undefined ? updates.due_date || undefined : existing.due_date,
+        updated_at: new Date().toISOString(),
+      };
+
+      setBookEntries((prev) => prev.map((e) => (e.id === entryId ? nextEntry : e)));
+      appendAuditLog(
+        'BOOK_UPDATED',
+        `Updated ${nextEntry.person_name} (Principal: ₹${nextEntry.principal_amount.toLocaleString('en-IN')}, Due: ₹${nextEntry.pending_amount.toLocaleString('en-IN')})`
       );
-      appendAuditLog('BOOK_UPDATED', `Updated contact / link details for book entry`);
+
+      if (supabase && isSupabaseOnline) {
+        try {
+          await supabase
+            .from('book_entries')
+            .update({
+              person_name: nextEntry.person_name,
+              principal_amount: nextEntry.principal_amount,
+              pending_amount: nextEntry.pending_amount,
+              status: nextEntry.status,
+              source_mode: nextEntry.source_mode,
+              given_date: nextEntry.given_date,
+              phone: nextEntry.phone || null,
+              payment_link: nextEntry.payment_link || null,
+              reason: nextEntry.reason || null,
+              due_date: nextEntry.due_date || null,
+              updated_at: nextEntry.updated_at,
+            })
+            .eq('id', entryId);
+        } catch (err) {
+          console.warn('Could not sync updated book entry to Supabase:', err);
+        }
+      }
     },
-    [appendAuditLog]
+    [bookEntries, appendAuditLog, isSupabaseOnline]
   );
 
   const updateBookPaymentProfile = useCallback(

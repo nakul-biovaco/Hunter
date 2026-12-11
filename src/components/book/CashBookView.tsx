@@ -77,8 +77,9 @@ export const CashBookView: React.FC = () => {
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
 
-  // Add New Book Entry ("Give Cash in Book") Modal
+  // Add / Edit Book Entry Modal
   const [isGiveModalOpen, setIsGiveModalOpen] = useState(false);
+  const [editingBookEntry, setEditingBookEntry] = useState<BookEntry | null>(null);
   const [personName, setPersonName] = useState('');
   const [phone, setPhone] = useState('');
   const [paymentLink, setPaymentLink] = useState('');
@@ -188,17 +189,34 @@ export const CashBookView: React.FC = () => {
 
   const openGiveModal = () => {
     setGiveError('');
+    setEditingBookEntry(null);
     setPersonName('');
     setPhone('');
     setPaymentLink(bookPaymentProfile.defaultPaymentLink || bookPaymentProfile.upiId || '');
     setReason('');
     setGiveAmount('');
+    setSourceMode('Cash in Hand');
     setGivenDate(today);
     setDueDate('');
     setIsGiveModalOpen(true);
   };
 
-  const handleCreateBookEntry = async (e: React.FormEvent) => {
+  const openEditBookEntryModal = (entry: BookEntry) => {
+    setGiveError('');
+    setEditingBookEntry(entry);
+    setPersonName(entry.person_name);
+    setGiveAmount(String(entry.principal_amount));
+    const cleanedPhone = entry.phone ? entry.phone.replace(/\D/g, '') : '';
+    setPhone(cleanedPhone.length === 12 && cleanedPhone.startsWith('91') ? cleanedPhone.slice(2) : entry.phone || '');
+    setPaymentLink(entry.payment_link || '');
+    setSourceMode(entry.source_mode);
+    setGivenDate(entry.given_date);
+    setDueDate(entry.due_date || '');
+    setReason(entry.reason || '');
+    setIsGiveModalOpen(true);
+  };
+
+  const handleSaveBookEntry = async (e: React.FormEvent) => {
     e.preventDefault();
     setGiveError('');
     const amt = parseFloat(giveAmount);
@@ -215,19 +233,41 @@ export const CashBookView: React.FC = () => {
       setGiveError('Enter valid amount greater than ₹0.');
       return;
     }
+    if (editingBookEntry && amt < editingBookEntry.recovered_amount - 0.01) {
+      setGiveError(
+        `Amount cannot be less than already recovered ${formatINR(editingBookEntry.recovered_amount)}.`
+      );
+      return;
+    }
     setIsSaving(true);
     try {
-      await addBookEntry({
-        person_name: personName,
-        phone: normPhone.digits,
-        payment_link: paymentLink.trim() || undefined,
-        reason,
-        principal_amount: amt,
-        source_mode: sourceMode,
-        given_date: givenDate,
-        due_date: dueDate || undefined,
-      });
+      if (editingBookEntry) {
+        await updateBookEntry(editingBookEntry.id, {
+          person_name: personName,
+          principal_amount: amt,
+          phone: normPhone.digits,
+          payment_link: paymentLink.trim(),
+          source_mode: sourceMode,
+          given_date: givenDate,
+          due_date: dueDate || undefined,
+          reason,
+        });
+        setSecurityMsg(`Updated details for ${personName.trim()}!`);
+        setTimeout(() => setSecurityMsg(''), 3000);
+      } else {
+        await addBookEntry({
+          person_name: personName,
+          phone: normPhone.digits,
+          payment_link: paymentLink.trim() || undefined,
+          reason,
+          principal_amount: amt,
+          source_mode: sourceMode,
+          given_date: givenDate,
+          due_date: dueDate || undefined,
+        });
+      }
       setIsGiveModalOpen(false);
+      setEditingBookEntry(null);
       setPersonName('');
       setPhone('');
       setPaymentLink('');
@@ -791,11 +831,12 @@ export const CashBookView: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => openRemindEditor(entry)}
-                    className="py-2 px-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:text-[#133B6B] text-xs font-semibold flex items-center"
-                    title="Edit WhatsApp number or payment link"
+                    onClick={() => openEditBookEntryModal(entry)}
+                    className="py-2 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:text-[#133B6B] hover:border-[#133B6B]/40 text-xs font-semibold flex items-center gap-1"
+                    title="Edit person data (name, amount, WhatsApp, dates, note)"
                   >
                     <Pencil className="w-3.5 h-3.5" />
+                    <span>Edit</span>
                   </button>
 
                   <button
@@ -835,15 +876,24 @@ export const CashBookView: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 gap-2 flex-wrap">
                       {isActive && (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmAction({ type: 'writeoff', entry })}
-                          className="text-[11px] font-semibold text-amber-700 hover:underline"
-                        >
-                          Mark Unrecoverable (Write-Off)
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => openRemindEditor(entry)}
+                            className="text-[11px] font-semibold text-[#133B6B] hover:underline"
+                          >
+                            Preview WhatsApp Msg
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmAction({ type: 'writeoff', entry })}
+                            className="text-[11px] font-semibold text-amber-700 hover:underline"
+                          >
+                            Mark Unrecoverable (Write-Off)
+                          </button>
+                        </>
                       )}
                       <button
                         type="button"
@@ -861,14 +911,25 @@ export const CashBookView: React.FC = () => {
         )}
       </div>
 
-      {/* Modal 1: Give Money in Book */}
+      {/* Modal 1: Add or Edit Person & Book Entry */}
       <Modal
         isOpen={isGiveModalOpen}
-        onClose={() => setIsGiveModalOpen(false)}
-        title="Give Money in Book (Udhar / Advance)"
-        subtitle="Paisa jo bahar gaya par wapas aana hai — Cash in Hand se adjust hoga"
+        onClose={() => {
+          setIsGiveModalOpen(false);
+          setEditingBookEntry(null);
+        }}
+        title={
+          editingBookEntry
+            ? `Edit Person Data — ${editingBookEntry.person_name}`
+            : 'Give Money in Book (Udhar / Advance)'
+        }
+        subtitle={
+          editingBookEntry
+            ? `Already Recovered: ${formatINR(editingBookEntry.recovered_amount)} · Edit name, amount, WhatsApp no. & link`
+            : 'Paisa jo bahar gaya par wapas aana hai — Cash in Hand se adjust hoga'
+        }
       >
-        <form onSubmit={handleCreateBookEntry} className="space-y-3.5">
+        <form onSubmit={handleSaveBookEntry} className="space-y-3.5">
           <div>
             <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Person Name (Kisko Diya) *</label>
             <input
@@ -991,7 +1052,16 @@ export const CashBookView: React.FC = () => {
             />
           </div>
 
-          {Number(giveAmount) > metrics.cashInHand && (
+          {editingBookEntry && Number(giveAmount) >= editingBookEntry.recovered_amount && (
+            <div className="p-2.5 rounded-xl bg-[#EDF2F9] border border-[#133B6B]/20 text-[11px] text-[#133B6B] font-semibold flex items-center justify-between">
+              <span>Recovered: {formatINR(editingBookEntry.recovered_amount)}</span>
+              <span>
+                Updated Due: {formatINR(Math.max(0, (parseFloat(giveAmount) || 0) - editingBookEntry.recovered_amount))}
+              </span>
+            </div>
+          )}
+
+          {Number(giveAmount) > metrics.cashInHand && !editingBookEntry && (
             <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium">
               Note: This amount exceeds your current Cash in Hand ({formatINR(metrics.cashInHand)}).
             </div>
@@ -1000,11 +1070,19 @@ export const CashBookView: React.FC = () => {
           {giveError && <p className="text-xs text-rose-600 font-semibold">{giveError}</p>}
 
           <div className="flex gap-2 pt-2">
-            <Button type="button" variant="secondary" onClick={() => setIsGiveModalOpen(false)} className="flex-1">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setIsGiveModalOpen(false);
+                setEditingBookEntry(null);
+              }}
+              className="flex-1"
+            >
               Cancel
             </Button>
             <Button type="submit" variant="primary" isLoading={isSaving} className="flex-1">
-              Save Book Entry
+              {editingBookEntry ? 'Update Person Data' : 'Save Book Entry'}
             </Button>
           </div>
         </form>
