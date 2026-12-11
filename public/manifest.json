@@ -33,6 +33,9 @@
       "purpose": "any maskable"
     }
   ],
-  "categories": ["finance", "productivity", "lifestyle"]
+  "categories": [
+    "finance",
+    "productivity",
+    "lifestyle"
+  ]
 }
-
