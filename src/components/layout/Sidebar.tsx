@@ -32,9 +32,9 @@ const navItems: NavItem[] = [
   { id: 'transactions', label: 'Transaction Ledger', icon: Receipt },
   { id: 'calendar', label: 'Savings Calendar', icon: CalendarDays },
   { id: 'analytics', label: 'Analytics & Reports', icon: LineChart },
-  { id: 'purchase-planner', label: 'Purchase Planner', icon: ShoppingBag },
+  { id: 'purchase-planner', label: 'Booking & Purchase Hub', icon: ShoppingBag },
   { id: 'dealer-comparison', label: 'Dealer Quotations', icon: Building2 },
-  { id: 'loan-calculator', label: 'Loan Calculator', icon: Calculator },
+  { id: 'loan-calculator', label: 'Loan Comparison & EMI', icon: Calculator },
   { id: 'checklist', label: 'Purchase Checklist', icon: CheckSquare },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];

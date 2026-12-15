@@ -23,9 +23,9 @@ const MORE_ITEMS = [
   { id: 'savings-score' as ActivePage, label: 'SAVESCORE', icon: Gauge, desc: '300–900 discipline & ability meter' },
   { id: 'cash-book' as ActivePage, label: 'Cash & Book Khata', icon: BookOpen, desc: 'Cash in Hand vs kisse kitne lene hain' },
   { id: 'analytics' as ActivePage, label: 'Analytics & Stats', icon: BarChart2, desc: 'Savings growth & trends' },
-  { id: 'purchase-planner' as ActivePage, label: 'Purchase Planner', icon: ShoppingBag, desc: 'On-road price breakdown' },
+  { id: 'purchase-planner' as ActivePage, label: 'Booking & Purchase Hub', icon: ShoppingBag, desc: 'Booking ID, milestone types & expenditure' },
   { id: 'dealer-comparison' as ActivePage, label: 'Dealer Comparison', icon: Building2, desc: 'Compare dealer quotes' },
-  { id: 'loan-calculator' as ActivePage, label: 'Loan Calculator', icon: Calculator, desc: 'EMI & repayment planner' },
+  { id: 'loan-calculator' as ActivePage, label: 'Loan Comparison & EMI', icon: Calculator, desc: 'Compare bank offers & EMI schedule' },
   { id: 'checklist' as ActivePage, label: 'Purchase Checklist', icon: CheckSquare, desc: 'Delivery steps tracker' },
   { id: 'settings' as ActivePage, label: 'Settings', icon: Settings, desc: 'App & cloud preferences' },
 ];

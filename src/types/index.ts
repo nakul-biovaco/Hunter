@@ -253,6 +253,80 @@ export interface CalculationMetrics {
   isPaceAhead: boolean;
 }
 
+export type BookingMilestoneType =
+  | 'Token / Advance Booking'
+  | 'Down Payment'
+  | 'Loan Sanction & Margin'
+  | 'Insurance Policy'
+  | 'RTO & Tax'
+  | 'PDI Inspection'
+  | 'Accessories & Gear'
+  | 'Final Settlement'
+  | 'Vehicle Delivery';
+
+export type DeliveryStage = 'planning' | 'booked' | 'allotted' | 'pdi_done' | 'delivered';
+
+export interface BookingMilestoneItem {
+  id: string;
+  milestone_type: BookingMilestoneType;
+  title: string;
+  milestone_date: string; // YYYY-MM-DD
+  amount: number;
+  status: 'completed' | 'upcoming';
+  reference_id?: string;
+  paid_by?: string;
+  note?: string;
+  linked_transaction_id?: string;
+  created_at: string;
+}
+
+export interface BikeBookingDetails {
+  is_booked: boolean;
+  booking_id: string;
+  booking_date: string; // YYYY-MM-DD
+  delivery_date: string; // YYYY-MM-DD
+  booked_in_name: string;
+  co_owner_or_guardian?: string;
+  contact_number?: string;
+  dealer_name: string;
+  dealer_location: string;
+  sales_executive?: string;
+  variant: string;
+  colour: string;
+  booking_amount_paid: number;
+  estimated_on_road: number;
+  chassis_or_vin?: string;
+  delivery_stage: DeliveryStage;
+  notes?: string;
+  updated_at?: string;
+}
+
+export interface LoanOfferComparisonItem {
+  id: string;
+  lender_name: string;
+  principal: number;
+  annual_interest_rate: number;
+  tenure_months: number;
+  processing_fee: number;
+  stamp_duty_or_doc?: number;
+  foreclosure_note?: string;
+  is_selected?: boolean;
+}
+
+export interface PurchaseExpenditureSummary {
+  ledgerBikeWithdrawals: number;
+  directBookingSpend: number;
+  totalExpenditureTowardBooking: number;
+  upcomingScheduledAmount: number;
+  estimatedOnRoad: number;
+  remainingBeforeLoan: number;
+  cashNeededAtDelivery: number;
+  daysSinceBooking: number;
+  daysToDelivery: number;
+  totalLeadDaysBookingToDelivery: number;
+  byCategory: { label: string; amount: number }[];
+}
+
 export type ActivePage =
   | 'dashboard'
   | 'savings-score'

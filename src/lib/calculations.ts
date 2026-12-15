@@ -1,4 +1,12 @@
-import { Transaction, SavingsGoal, CalculationMetrics, BookEntry } from '../types';
+import {
+  Transaction,
+  SavingsGoal,
+  CalculationMetrics,
+  BookEntry,
+  BikeBookingDetails,
+  BookingMilestoneItem,
+  PurchaseExpenditureSummary,
+} from '../types';
 import { addDaysToDateString, getTodayString, parseLocalDate } from './formatters';
 
 /**
@@ -232,5 +240,114 @@ export function calculateLoan(
     totalRepayment: Math.round(totalRepayment),
     totalCostOfPurchase: Math.round(totalCostOfPurchase),
     amortizationSchedule,
+  };
+}
+
+export const BIKE_EXPENDITURE_CATEGORIES = new Set<string>([
+  'Bike Booking',
+  'Bike Accessories',
+  'Insurance',
+  'RTO',
+]);
+
+/**
+ * Calculates total expenditure already spent toward booking & bike purchase,
+ * deduplicating ledger withdrawals vs linked booking milestones so ₹ is never double-counted.
+ */
+export function calculatePurchaseExpenditure(
+  bookingDetails: BikeBookingDetails,
+  bookingMilestones: BookingMilestoneItem[],
+  transactions: Transaction[],
+  loanPrincipal: number = 0,
+  currentDateStr?: string
+): PurchaseExpenditureSummary {
+  const today = currentDateStr || getTodayString();
+  const categoryTotals = new Map<string, number>();
+
+  let ledgerBikeWithdrawals = 0;
+  const ledgerBikeTxIds = new Set<string>();
+  let hasLedgerBookingTx = false;
+
+  for (const tx of transactions) {
+    if (tx.transaction_type === 'withdrawal' && BIKE_EXPENDITURE_CATEGORIES.has(tx.category)) {
+      const amt = Math.max(0, Number(tx.amount) || 0);
+      ledgerBikeWithdrawals += amt;
+      ledgerBikeTxIds.add(tx.id);
+      if (tx.category === 'Bike Booking') hasLedgerBookingTx = true;
+      categoryTotals.set(tx.category, (categoryTotals.get(tx.category) || 0) + amt);
+    }
+  }
+
+  let directBookingSpend = 0;
+  let upcomingScheduledAmount = 0;
+  let hasCompletedTokenMilestone = false;
+
+  for (const m of bookingMilestones) {
+    const amt = Math.max(0, Number(m.amount) || 0);
+    if (m.milestone_type === 'Token / Advance Booking' && m.status === 'completed') {
+      hasCompletedTokenMilestone = true;
+    }
+
+    if (m.status === 'completed') {
+      const alreadyCounted = Boolean(m.linked_transaction_id && ledgerBikeTxIds.has(m.linked_transaction_id));
+      if (!alreadyCounted && amt > 0) {
+        directBookingSpend += amt;
+        categoryTotals.set(m.milestone_type, (categoryTotals.get(m.milestone_type) || 0) + amt);
+      }
+    } else if (amt > 0) {
+      upcomingScheduledAmount += amt;
+    }
+  }
+
+  // Fallback token spend from bookingDetails if booked with token > 0 and not yet represented in milestones/ledger
+  const tokenFallback =
+    bookingDetails.is_booked &&
+    Number(bookingDetails.booking_amount_paid) > 0 &&
+    !hasCompletedTokenMilestone &&
+    !hasLedgerBookingTx
+      ? Math.max(0, Number(bookingDetails.booking_amount_paid) || 0)
+      : 0;
+
+  if (tokenFallback > 0) {
+    directBookingSpend += tokenFallback;
+    categoryTotals.set('Token / Advance Booking', (categoryTotals.get('Token / Advance Booking') || 0) + tokenFallback);
+  }
+
+  const totalExpenditureTowardBooking = Math.round((ledgerBikeWithdrawals + directBookingSpend) * 100) / 100;
+  const estimatedOnRoad = Math.max(0, Math.round((Number(bookingDetails.estimated_on_road) || 0) * 100) / 100);
+  const remainingBeforeLoan = Math.max(0, Math.round((estimatedOnRoad - totalExpenditureTowardBooking) * 100) / 100);
+  const cashNeededAtDelivery = Math.max(0, Math.round((remainingBeforeLoan - Math.max(0, loanPrincipal)) * 100) / 100);
+
+  const daysSinceBooking =
+    bookingDetails.is_booked && bookingDetails.booking_date
+      ? Math.max(0, -calculateDaysRemaining(bookingDetails.booking_date, today))
+      : 0;
+
+  const daysToDelivery = bookingDetails.delivery_date
+    ? Math.max(0, calculateDaysRemaining(bookingDetails.delivery_date, today))
+    : 0;
+
+  const totalLeadDaysBookingToDelivery =
+    bookingDetails.booking_date && bookingDetails.delivery_date
+      ? Math.max(0, calculateDaysRemaining(bookingDetails.delivery_date, bookingDetails.booking_date))
+      : 0;
+
+  const byCategory = Array.from(categoryTotals.entries())
+    .map(([label, amount]) => ({ label, amount: Math.round(amount * 100) / 100 }))
+    .filter((item) => item.amount > 0)
+    .sort((a, b) => b.amount - a.amount);
+
+  return {
+    ledgerBikeWithdrawals: Math.round(ledgerBikeWithdrawals * 100) / 100,
+    directBookingSpend: Math.round(directBookingSpend * 100) / 100,
+    totalExpenditureTowardBooking,
+    upcomingScheduledAmount: Math.round(upcomingScheduledAmount * 100) / 100,
+    estimatedOnRoad,
+    remainingBeforeLoan,
+    cashNeededAtDelivery,
+    daysSinceBooking,
+    daysToDelivery,
+    totalLeadDaysBookingToDelivery,
+    byCategory,
   };
 }

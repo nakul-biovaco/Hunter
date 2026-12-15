@@ -7,7 +7,7 @@ import { MilestonesCard } from './MilestonesCard';
 import { RecentTransactionsCard } from './RecentTransactionsCard';
 import { ShoppingBag, Calculator, CheckSquare, ChevronRight, BookOpen, Gauge } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext';
-import { formatINR } from '../../lib/formatters';
+import { formatINR, formatDate } from '../../lib/formatters';
 
 const ShortcutCard: React.FC<{
   icon: React.ReactNode;
@@ -32,7 +32,17 @@ const ShortcutCard: React.FC<{
 );
 
 export const DashboardView: React.FC = () => {
-  const { setActivePage, checklist, metrics, savingsScore } = useHunter();
+  const {
+    setActivePage,
+    checklist,
+    metrics,
+    savingsScore,
+    bookingDetails,
+    expenditureSummary,
+    loanPlan,
+    loanCalculation,
+    loanOffers,
+  } = useHunter();
 
   const completedTasks = checklist.filter((t) => t.status === 'completed').length;
 
@@ -79,15 +89,19 @@ export const DashboardView: React.FC = () => {
           />
           <ShortcutCard
             icon={<ShoppingBag className="w-[18px] h-[18px]" />}
-            label="Purchase Planner"
-            sub="On-road price & accessories breakdown"
+            label="Booking, Milestones & Expenditure"
+            sub={
+              bookingDetails.is_booked
+                ? `ID ${bookingDetails.booking_id || 'Pending'} · ${bookingDetails.booked_in_name} · Spent ${formatINR(expenditureSummary.totalExpenditureTowardBooking)} · Del ${formatDate(bookingDetails.delivery_date, 'short')}`
+                : `Booking ID, dates, milestone types & ${formatINR(expenditureSummary.totalExpenditureTowardBooking)} spent`
+            }
             onClick={() => setActivePage('purchase-planner')}
             iconBg="bg-[#FFF8DB] border border-[#FFC700]/45 text-[#B45309]"
           />
           <ShortcutCard
             icon={<Calculator className="w-[18px] h-[18px]" />}
-            label="Loan Calculator"
-            sub="EMI calculator for bike financing"
+            label="Loan Comparison & EMI"
+            sub={`${loanPlan.lender_name || 'Active Loan'} · ${formatINR(loanCalculation.emi)}/mo · Compare ${loanOffers.length} banks`}
             onClick={() => setActivePage('loan-calculator')}
             iconBg="bg-[#FFF1EF] border border-[#D93829]/15 text-[#D93829]"
           />

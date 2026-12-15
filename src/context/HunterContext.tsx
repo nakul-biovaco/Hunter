@@ -18,16 +18,23 @@ import {
   SecurityAuditEvent,
   SavingsScoreResult,
   ScoreHistorySnapshot,
+  BikeBookingDetails,
+  BookingMilestoneItem,
+  LoanOfferComparisonItem,
+  PurchaseExpenditureSummary,
 } from '../types';
 import {
   APP_CONFIG,
   DEFAULT_CHECKLIST,
   DEFAULT_ACCESSORIES,
   DEFAULT_DEALER_QUOTES,
+  DEFAULT_LOAN_OFFERS,
   buildDynamicMilestones,
+  getDefaultBookingDetails,
+  getDefaultBookingMilestones,
 } from '../lib/constants';
 import { formatINR } from '../lib/formatters';
-import { calculateMetrics, calculateLoan } from '../lib/calculations';
+import { calculateMetrics, calculateLoan, calculatePurchaseExpenditure } from '../lib/calculations';
 import { calculateSavingsScore } from '../lib/savings-score';
 import {
   createVaultPinConfig,
@@ -88,6 +95,22 @@ interface HunterContextType {
   loanPlan: LoanPlan;
   updateLoanPlan: (updates: Partial<LoanPlan>) => Promise<void>;
   loanCalculation: ReturnType<typeof calculateLoan>;
+  // Booking Record, Milestone Types, Total Expenditure & Multi-Bank Loan Comparison
+  bookingDetails: BikeBookingDetails;
+  updateBookingDetails: (updates: Partial<BikeBookingDetails>) => void;
+  bookingMilestones: BookingMilestoneItem[];
+  addBookingMilestone: (
+    item: Omit<BookingMilestoneItem, 'id' | 'created_at'>,
+    alsoLogToLedger?: boolean
+  ) => Promise<void>;
+  updateBookingMilestone: (id: string, updates: Partial<BookingMilestoneItem>) => void;
+  deleteBookingMilestone: (id: string) => void;
+  loanOffers: LoanOfferComparisonItem[];
+  addLoanOffer: (offer: Omit<LoanOfferComparisonItem, 'id'>) => void;
+  updateLoanOffer: (id: string, updates: Partial<LoanOfferComparisonItem>) => void;
+  deleteLoanOffer: (id: string) => void;
+  selectLoanOffer: (id: string) => void;
+  expenditureSummary: PurchaseExpenditureSummary;
   isSupabaseOnline: boolean;
   supabaseStatusMessage: string;
   isQuickAddOpen: boolean;
@@ -173,6 +196,9 @@ const STORAGE_KEYS = {
   LOAN: 'hunter_fund_loan_v1',
   BOOK_ENTRIES: 'hunter_fund_book_entries_v1',
   BOOK_PAYMENT_PROFILE: 'hunter_fund_book_payment_profile_v1',
+  BOOKING_DETAILS: 'hunter_fund_booking_details_v1',
+  BOOKING_MILESTONES: 'hunter_fund_booking_milestones_v1',
+  LOAN_OFFERS: 'hunter_fund_loan_offers_v1',
   VAULT_CONFIG: 'hunter_fund_vault_security_v1',
   AUDIT_LOGS: 'hunter_fund_security_audit_v1',
   SCORE_HISTORY: 'hunter_fund_score_history_v1',
@@ -344,6 +370,43 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return saved ? JSON.parse(saved) : initialLoanPlan;
     } catch {
       return initialLoanPlan;
+    }
+  });
+
+  // 6b. Booking Details, Booking Milestones & Loan Offer Comparison
+  const [bookingDetails, setBookingDetails] = useState<BikeBookingDetails>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.BOOKING_DETAILS);
+      const defaults = getDefaultBookingDetails(goal.target_date);
+      return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
+    } catch {
+      return getDefaultBookingDetails(goal.target_date);
+    }
+  });
+
+  const [bookingMilestones, setBookingMilestones] = useState<BookingMilestoneItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.BOOKING_MILESTONES);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      return getDefaultBookingMilestones(goal.target_date);
+    } catch {
+      return getDefaultBookingMilestones(goal.target_date);
+    }
+  });
+
+  const [loanOffers, setLoanOffers] = useState<LoanOfferComparisonItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.LOAN_OFFERS);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+      return DEFAULT_LOAN_OFFERS;
+    } catch {
+      return DEFAULT_LOAN_OFFERS;
     }
   });
 
@@ -550,6 +613,18 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [loanPlan]);
 
   useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.BOOKING_DETAILS, JSON.stringify(bookingDetails));
+  }, [bookingDetails]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.BOOKING_MILESTONES, JSON.stringify(bookingMilestones));
+  }, [bookingMilestones]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.LOAN_OFFERS, JSON.stringify(loanOffers));
+  }, [loanOffers]);
+
+  useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.BOOK_ENTRIES, JSON.stringify(bookEntries));
     computeBookIntegrityHash(bookEntries)
       .then((hash) => setBookIntegrityHash(hash))
@@ -696,6 +771,19 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       loanPlan.processing_fee
     );
   }, [loanPlan]);
+
+  // Booking & Bike Expenditure Summary (deduplicated ledger withdrawals + booking milestones)
+  const expenditureSummary = useMemo(() => {
+    const selectedOffer = loanOffers.find((o) => o.is_selected);
+    const activeLoanPrincipal = selectedOffer ? selectedOffer.principal : loanPlan.principal;
+    return calculatePurchaseExpenditure(
+      bookingDetails,
+      bookingMilestones,
+      transactions,
+      activeLoanPrincipal,
+      currentDay
+    );
+  }, [bookingDetails, bookingMilestones, transactions, loanOffers, loanPlan.principal, currentDay]);
 
   // Sync Hourly Reminder configuration with Native Android Engine & Service Worker
   useEffect(() => {
@@ -1072,6 +1160,141 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ...updates,
     }));
   }, []);
+
+  // Booking Record, Booking Milestones & Multi-Bank Loan Comparison
+  const updateBookingDetails = useCallback(
+    (updates: Partial<BikeBookingDetails>) => {
+      setBookingDetails((prev) => {
+        const next: BikeBookingDetails = {
+          ...prev,
+          ...updates,
+          updated_at: new Date().toISOString(),
+        };
+
+        // Sync Token milestone cleanly if booking token & status are saved
+        if (next.is_booked && Number(next.booking_amount_paid) > 0) {
+          setBookingMilestones((mPrev) => {
+            const idx = mPrev.findIndex((m) => m.milestone_type === 'Token / Advance Booking');
+            if (idx >= 0) {
+              const updated = [...mPrev];
+              updated[idx] = {
+                ...updated[idx],
+                amount: Number(next.booking_amount_paid),
+                milestone_date: next.booking_date || updated[idx].milestone_date,
+                reference_id: next.booking_id || updated[idx].reference_id,
+                paid_by: next.booked_in_name || updated[idx].paid_by,
+                status: 'completed',
+              };
+              return updated;
+            }
+            return [
+              {
+                id: 'bm-booking-token',
+                milestone_type: 'Token / Advance Booking',
+                title: `Booking Token (${next.dealer_name || 'Showroom'})`,
+                milestone_date: next.booking_date || getTodayString(),
+                amount: Number(next.booking_amount_paid),
+                status: 'completed',
+                reference_id: next.booking_id,
+                paid_by: next.booked_in_name,
+                note: next.notes || 'Official bike booking receipt',
+                created_at: new Date().toISOString(),
+              },
+              ...mPrev,
+            ];
+          });
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const addBookingMilestone = useCallback(
+    async (item: Omit<BookingMilestoneItem, 'id' | 'created_at'>, alsoLogToLedger: boolean = false) => {
+      let linkedTxId: string | undefined;
+      if (alsoLogToLedger && item.status === 'completed' && Number(item.amount) > 0) {
+        const ledgerCat =
+          item.milestone_type === 'Token / Advance Booking'
+            ? 'Bike Booking'
+            : item.milestone_type === 'Accessories & Gear'
+              ? 'Bike Accessories'
+              : item.milestone_type === 'Insurance Policy'
+                ? 'Insurance'
+                : item.milestone_type === 'RTO & Tax'
+                  ? 'RTO'
+                  : 'Bike Booking';
+        const tx = await addTransaction({
+          amount: Number(item.amount),
+          transaction_type: 'withdrawal',
+          category: ledgerCat,
+          transaction_date: item.milestone_date || getTodayString(),
+          note: `${item.milestone_type}: ${item.title}${item.reference_id ? ` [Ref: ${item.reference_id}]` : ''}`,
+        });
+        linkedTxId = tx.id;
+      }
+
+      const newMilestone: BookingMilestoneItem = {
+        ...item,
+        id: `bm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        linked_transaction_id: linkedTxId || item.linked_transaction_id,
+        created_at: new Date().toISOString(),
+      };
+      setBookingMilestones((prev) => [newMilestone, ...prev]);
+    },
+    [addTransaction]
+  );
+
+  const updateBookingMilestone = useCallback((id: string, updates: Partial<BookingMilestoneItem>) => {
+    setBookingMilestones((prev) => prev.map((m) => (m.id === id ? { ...m, ...updates } : m)));
+  }, []);
+
+  const deleteBookingMilestone = useCallback((id: string) => {
+    setBookingMilestones((prev) => prev.filter((m) => m.id !== id));
+  }, []);
+
+  const addLoanOffer = useCallback((offer: Omit<LoanOfferComparisonItem, 'id'>) => {
+    const newOffer: LoanOfferComparisonItem = {
+      ...offer,
+      id: `offer-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    };
+    setLoanOffers((prev) => [...prev, newOffer]);
+  }, []);
+
+  const updateLoanOffer = useCallback((id: string, updates: Partial<LoanOfferComparisonItem>) => {
+    setLoanOffers((prev) => prev.map((o) => (o.id === id ? { ...o, ...updates } : o)));
+  }, []);
+
+  const deleteLoanOffer = useCallback((id: string) => {
+    setLoanOffers((prev) => prev.filter((o) => o.id !== id));
+  }, []);
+
+  const selectLoanOffer = useCallback(
+    (id: string) => {
+      const target = loanOffers.find((o) => o.id === id);
+      if (!target) return;
+      setLoanOffers((prev) => prev.map((o) => ({ ...o, is_selected: o.id === id })));
+      const calc = calculateLoan(
+        target.principal,
+        target.annual_interest_rate,
+        target.tenure_months,
+        target.processing_fee + (target.stamp_duty_or_doc || 0)
+      );
+      setLoanPlan((prev) => ({
+        ...prev,
+        lender_name: target.lender_name,
+        principal: target.principal,
+        annual_interest_rate: target.annual_interest_rate,
+        tenure_months: target.tenure_months,
+        processing_fee: target.processing_fee + (target.stamp_duty_or_doc || 0),
+        emi: calc.emi,
+        total_interest: calc.totalInterest,
+        total_repayment: calc.totalRepayment,
+        total_cost_of_purchase: calc.totalCostOfPurchase,
+      }));
+    },
+    [loanOffers]
+  );
 
   // =========================================================================
   // Cash in Hand & Balance in Book ("Kisse Kitne Lene Hain") CRUD & Security
@@ -1509,6 +1732,9 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         transactions,
         bookEntries,
         bookPaymentProfile,
+        bookingDetails,
+        bookingMilestones,
+        loanOffers,
         checklist,
         dealerQuotes,
         accessories,
@@ -1530,6 +1756,9 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       transactions,
       bookEntries,
       bookPaymentProfile,
+      bookingDetails,
+      bookingMilestones,
+      loanOffers,
       checklist,
       dealerQuotes,
       accessories,
@@ -1549,6 +1778,9 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (decoded.bookPaymentProfile) {
         setBookPaymentProfile({ ...defaultBookPaymentProfile, ...decoded.bookPaymentProfile });
       }
+      if (decoded.bookingDetails) setBookingDetails(decoded.bookingDetails);
+      if (Array.isArray(decoded.bookingMilestones)) setBookingMilestones(decoded.bookingMilestones);
+      if (Array.isArray(decoded.loanOffers)) setLoanOffers(decoded.loanOffers);
       if (Array.isArray(decoded.checklist)) setChecklist(decoded.checklist);
       if (Array.isArray(decoded.dealerQuotes)) setDealerQuotes(decoded.dealerQuotes);
       if (Array.isArray(decoded.accessories)) setAccessories(decoded.accessories);
@@ -1604,6 +1836,14 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ['Weekly Required Savings (INR)', metrics.weeklyRequiredSavings],
       ['Total Deposits (INR)', metrics.totalDeposits],
       ['Total Withdrawals (INR)', metrics.totalWithdrawals],
+      ['Booking Status', bookingDetails.is_booked ? 'BOOKED' : bookingDetails.delivery_stage.toUpperCase()],
+      ['Booking ID', bookingDetails.booking_id || 'N/A'],
+      ['Booked In Name Of', bookingDetails.booked_in_name || 'N/A'],
+      ['Booking Date', bookingDetails.booking_date || 'N/A'],
+      ['Expected Delivery Date', bookingDetails.delivery_date || 'N/A'],
+      ['Total Expenditure Toward Booking (INR)', expenditureSummary.totalExpenditureTowardBooking],
+      ['Active Loan Lender', loanPlan.lender_name || 'Custom'],
+      ['Active Loan Monthly EMI (INR)', loanCalculation.emi],
       ['Total Transactions Logged', transactions.length],
     ];
 
@@ -1614,7 +1854,7 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       'text/csv',
       'Hunter Fund — Financial Report'
     );
-  }, [goal, metrics, savingsScore, transactions.length, downloadOrShareFile]);
+  }, [goal, metrics, savingsScore, bookingDetails, expenditureSummary, loanPlan, loanCalculation, transactions.length, downloadOrShareFile]);
 
   return (
     <HunterContext.Provider
@@ -1643,6 +1883,18 @@ export const HunterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         loanPlan,
         updateLoanPlan,
         loanCalculation,
+        bookingDetails,
+        updateBookingDetails,
+        bookingMilestones,
+        addBookingMilestone,
+        updateBookingMilestone,
+        deleteBookingMilestone,
+        loanOffers,
+        addLoanOffer,
+        updateLoanOffer,
+        deleteLoanOffer,
+        selectLoanOffer,
+        expenditureSummary,
         isSupabaseOnline,
         supabaseStatusMessage,
         isQuickAddOpen,

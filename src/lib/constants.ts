@@ -1,4 +1,14 @@
-import { Milestone, ChecklistItem, DealerQuote, AccessoryItem } from '../types';
+import {
+  Milestone,
+  ChecklistItem,
+  DealerQuote,
+  AccessoryItem,
+  BookingMilestoneType,
+  BookingMilestoneItem,
+  BikeBookingDetails,
+  LoanOfferComparisonItem,
+  DeliveryStage,
+} from '../types';
 import { addDaysToDateString, formatINR, getTodayString } from './formatters';
 
 export function getInitialDefaultTargetDate(): string {
@@ -327,6 +337,147 @@ export const DEFAULT_DEALER_QUOTES: DealerQuote[] = [
     notes: 'Lowest quotes on insurance and RTO handling fee. Delivery waiting period ~12 days.',
     is_preferred: false,
     created_at: '2026-10-20T00:00:00Z',
+  },
+];
+
+export const BOOKING_MILESTONE_TYPES: BookingMilestoneType[] = [
+  'Token / Advance Booking',
+  'Down Payment',
+  'Loan Sanction & Margin',
+  'Insurance Policy',
+  'RTO & Tax',
+  'PDI Inspection',
+  'Accessories & Gear',
+  'Final Settlement',
+  'Vehicle Delivery',
+];
+
+export const DELIVERY_STAGES: { id: DeliveryStage; label: string; short: string }[] = [
+  { id: 'planning', label: 'Pre-Booking Planning', short: 'Planning' },
+  { id: 'booked', label: 'Booked at Showroom', short: 'Booked' },
+  { id: 'allotted', label: 'Unit / VIN Allotted', short: 'Allotted' },
+  { id: 'pdi_done', label: 'PDI & Docs Cleared', short: 'PDI Done' },
+  { id: 'delivered', label: 'Bike Delivered', short: 'Delivered' },
+];
+
+export function getDefaultBookingDetails(targetDate: string = APP_CONFIG.defaultTargetDate): BikeBookingDetails {
+  return {
+    is_booked: false,
+    booking_id: '',
+    booking_date: getTodayString(),
+    delivery_date: targetDate,
+    booked_in_name: 'Leena Mundhada',
+    co_owner_or_guardian: '',
+    contact_number: '',
+    dealer_name: 'Speed Motors Royal Enfield',
+    dealer_location: 'Bandra West, Mumbai',
+    sales_executive: '',
+    variant: APP_CONFIG.defaultVariant,
+    colour: APP_CONFIG.defaultColour,
+    booking_amount_paid: 0,
+    estimated_on_road: 210756,
+    chassis_or_vin: '',
+    delivery_stage: 'planning',
+    notes: '',
+    updated_at: new Date().toISOString(),
+  };
+}
+
+export function getDefaultBookingMilestones(targetDate: string = APP_CONFIG.defaultTargetDate): BookingMilestoneItem[] {
+  const today = getTodayString();
+  return [
+    {
+      id: 'bm-default-1',
+      milestone_type: 'Token / Advance Booking',
+      title: 'Showroom Booking Receipt',
+      milestone_date: today,
+      amount: 5000,
+      status: 'upcoming',
+      reference_id: '',
+      paid_by: 'Leena Mundhada',
+      note: 'Refundable official Royal Enfield booking token',
+      created_at: new Date().toISOString(),
+    },
+    {
+      id: 'bm-default-2',
+      milestone_type: 'Loan Sanction & Margin',
+      title: '2-Wheeler Finance Approval & Margin',
+      milestone_date: addDaysToDateString(targetDate, -7),
+      amount: 0,
+      status: 'upcoming',
+      paid_by: 'Leena Mundhada',
+      note: 'Confirm lowest ROI sanction letter before down payment',
+      created_at: new Date().toISOString(),
+    },
+    {
+      id: 'bm-default-3',
+      milestone_type: 'PDI Inspection',
+      title: 'Physical Inspection (VIN & Odometer)',
+      milestone_date: addDaysToDateString(targetDate, -2),
+      amount: 0,
+      status: 'upcoming',
+      paid_by: 'Leena Mundhada',
+      note: 'Verify chassis month, Mumbai Yellow tank paint finish & <10 km odo',
+      created_at: new Date().toISOString(),
+    },
+    {
+      id: 'bm-default-4',
+      milestone_type: 'Vehicle Delivery',
+      title: 'Key Handover & First Ride',
+      milestone_date: targetDate,
+      amount: 0,
+      status: 'upcoming',
+      paid_by: 'Leena Mundhada',
+      note: 'Collect tax invoice, insurance, RC receipt & 2 keys',
+      created_at: new Date().toISOString(),
+    },
+  ];
+}
+
+export const DEFAULT_LOAN_OFFERS: LoanOfferComparisonItem[] = [
+  {
+    id: 'offer-sbi',
+    lender_name: 'SBI Two-Wheeler Loan',
+    principal: 84220,
+    annual_interest_rate: 8.65,
+    tenure_months: 36,
+    processing_fee: 1000,
+    stamp_duty_or_doc: 500,
+    foreclosure_note: 'Zero prepayment fee after 12 EMIs',
+    is_selected: false,
+  },
+  {
+    id: 'offer-hdfc',
+    lender_name: 'HDFC EasyRide Finance',
+    principal: 84220,
+    annual_interest_rate: 7.7,
+    tenure_months: 36,
+    processing_fee: 1500,
+    stamp_duty_or_doc: 500,
+    foreclosure_note: '2–3% foreclosure after 6 EMIs',
+    is_selected: true,
+  },
+  {
+    id: 'offer-icici',
+    lender_name: 'ICICI Bike Loan',
+    principal: 84220,
+    annual_interest_rate: 9.25,
+    tenure_months: 36,
+    processing_fee: 1800,
+    stamp_duty_or_doc: 600,
+    foreclosure_note: 'Fast 2-hour dealer counter approval',
+    is_selected: false,
+  },
+  {
+    id: 'offer-bajaj',
+    lender_name: 'Bajaj Auto Finance',
+    principal: 84220,
+    annual_interest_rate: 10.5,
+    tenure_months: 36,
+    processing_fee: 2499,
+    stamp_duty_or_doc: 750,
+    foreclosure_note: 'Low documentation, higher APR',
+    is_selected: false,
   },
 ];
 
